@@ -77,7 +77,7 @@ aoEncerrar(parar);
 | `src/lib/supabase.ts` | `supabaseNavegador()` (com Realtime) e `supabaseServidor()`, ambos só leitura |
 | `src/lib/formato.ts` | `brl`, `usd`, `num`, `pct`, `compacto`, `hora`, `dataBr`, `haQuanto` |
 | `src/dados-exemplo/` | dados do protótipo no formato das tabelas e `usarExemplo()` |
-| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho` |
+| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho`, `Logo`; `MenuLateral` (menu fixo ≥ 900px, gaveta abaixo) |
 | `src/app/globals.css` | cores (claro/escuro), classes `pisca-sobe`/`pisca-cai`, `num`, `miolo` (container único: largura máxima + padding lateral) e `faixa` (só espaço vertical) |
 | `src/app/manifest.ts` | manifest do app (ícones de `public/marca/`) |
 | `public/marca/` | logo (claro, escuro, com fundo), ícones e favicons |

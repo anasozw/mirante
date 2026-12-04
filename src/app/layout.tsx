@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
-import Image from "next/image";
-import Link from "next/link";
-import { Suspense } from "react";
-import { BotaoTema, SCRIPT_TEMA } from "@/components/ui/BotaoTema";
-import { AbasNavegacao, AbasSemMarcacao } from "@/components/ui/Navegacao";
+import { SCRIPT_TEMA } from "@/components/ui/BotaoTema";
+import { MenuLateral } from "@/components/ui/MenuLateral";
 import { usarExemplo } from "@/dados-exemplo";
 import "./globals.css";
 
@@ -35,45 +32,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
-      <body className="flex min-h-full flex-col">
-        <nav className="sticky top-0 z-10 border-b-2 border-linha bg-fundo">
-          <div className="miolo flex flex-wrap items-center gap-x-[18px] gap-y-1 py-2">
-            <Link href="/" className="mr-auto flex items-center">
-              {/* Uma versão por tema; o CSS (globals.css) mostra só a certa. */}
-              <Image
-                src="/marca/bullio-logo-fundo-claro.svg"
-                alt="Bullio"
-                width={149}
-                height={40}
-                unoptimized
-                priority
-                className="logo-claro h-8 w-auto min-[600px]:h-10"
-              />
-              <Image
-                src="/marca/bullio-logo-fundo-escuro.svg"
-                alt="Bullio"
-                width={149}
-                height={40}
-                unoptimized
-                priority
-                className="logo-escuro h-8 w-auto min-[600px]:h-10"
-              />
-            </Link>
-            <Suspense fallback={<AbasSemMarcacao />}>
-              <AbasNavegacao />
-            </Suspense>
-            <BotaoTema />
-          </div>
-        </nav>
+      <body className="min-h-full">
+        <div className="flex min-h-dvh flex-col min-[900px]:flex-row">
+          <MenuLateral exemplo={exemplo} />
 
-        <main className="flex-1">{children}</main>
+          {/* Área de conteúdo: as páginas e o rodapé ficam aqui, ao lado do menu. */}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <main className="flex-1">{children}</main>
 
-        <footer className="faixa border-t-2 border-linha text-[13px] text-mudo">
-          <div className="miolo">
-            {exemplo && <>Mostrando dados de exemplo. </>}
-            Nada aqui é recomendação de investimento.
+            <footer id="aviso-dados" className="faixa border-t-2 border-linha text-[13px] text-mudo">
+              <div className="miolo">
+                {exemplo && (
+                  <>Mostrando dados de exemplo: o banco ainda não está configurado, os números não são reais. </>
+                )}
+                Nada aqui é recomendação de investimento.
+              </div>
+            </footer>
           </div>
-        </footer>
+        </div>
       </body>
     </html>
   );

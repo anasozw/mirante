@@ -64,6 +64,11 @@
   display: block;
 }
 
+/* Gaveta do menu (celular) aberta: a página de trás não rola. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Classes do Tailwind: bg-fundo, text-tinta, border-linha, bg-marca, text-sobe... */
 @theme inline {
   --color-fundo: var(--bg);

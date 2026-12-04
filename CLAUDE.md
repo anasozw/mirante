@@ -29,7 +29,10 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 - O rosa do protótipo **não** é usado. Onde ele aparecia (cartão em destaque do Panorama, veredito do simulador, fundo do Comparar), use `bg-realce text-sobre-realce`.
 - Selos de status do Preço-teto: "Margem positiva" usa `bg-realce text-sobe` e "Sem margem" usa `bg-realce text-cai`.
 - Verde e vermelho só para alta e queda de preço: `text-sobe`, `text-cai`, `Variacao`, `pisca-sobe`/`pisca-cai`. Use as cores de `src/app/globals.css` (lista no README), nunca hexadecimais soltos.
-- Layout: toda seção é `<section className="faixa"><div className="miolo">…</div></section>`. `.miolo` é o container único (largura máxima e padding lateral, o mesmo da navegação e do rodapé); não ponha padding lateral próprio nem outra largura máxima, senão a página desalinha do logo.
+- Layout: a navegação é um **menu lateral** (`src/components/ui/MenuLateral.tsx`, no `layout.tsx`). De 900px para cima ele fica fixo à esquerda (240px); abaixo disso vira uma barra no topo com uma gaveta. Cada página é renderizada **na área de conteúdo ao lado do menu**, não na tela inteira: não use `100vw`, `position: fixed` de tela cheia nem larguras calculadas a partir da janela; meça pelo container.
+- Páginas **não criam navegação própria entre seções** (nada de abas, menus ou barras de links para as outras telas): isso é só do menu lateral. Controles dentro da tela (filtros, `Segmentado`, ordenação) podem existir.
+- Toda seção é `<section className="faixa"><div className="miolo">…</div></section>`. `.miolo` é o container único da área de conteúdo (largura máxima e padding lateral, iguais aos do rodapé); não ponha padding lateral próprio nem outra largura máxima, senão a página desalinha do rodapé.
+- Com Cache Components, o Next mantém a página anterior montada e escondida ao navegar (`<Activity>`): não use ids fixos de DOM que possam repetir entre páginas e não presuma que só existe uma `<h1>` no documento.
 - Logo e ícones em `public/marca/`. Nome do produto na interface: "Bullio".
 - Chaves e tokens só em `.env.local` (nunca no código, nunca em commit). Liste as variáveis novas em `.env.example`.
 - Todo dado de exemplo deve estar marcado como exemplo na tela.

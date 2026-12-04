@@ -30,10 +30,11 @@ export function BotaoTema() {
       type="button"
       onClick={alternar}
       title="Alternar tema claro/escuro"
-      aria-label="Alternar tema claro/escuro"
-      className="min-h-10 cursor-pointer border-2 border-linha bg-cartao px-2.5 font-semibold"
+      aria-label="Tema: alternar claro ou escuro"
+      className="flex min-h-10 cursor-pointer items-center gap-2 border-2 border-linha bg-cartao px-2.5 font-semibold hover:bg-realce hover:text-sobre-realce"
     >
       <span aria-hidden="true">◐</span>
+      <span className="text-[13px]">Tema</span>
     </button>
   );
 }
