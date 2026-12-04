@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirante — mercado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de dinheiro, clara e direta, como página de jornal de economia
+   IDEA: rótulo de remédio: caixas retangulares, a dose (preço, teto) sempre em destaque
+   PICTURE: cartões de cotação vivos que piscam a cada mudança; bolhas de cripto
+   COLOUR and TYPE: branco, esmeralda, rosa-claro, preto; Schibsted Grotesk
+   LAYOUT: abas no topo, blocos retangulares encaixados, tabelas em grade */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0a0a,#eef7f2);--mut:light-dark(#4a5550,#9fb5aa);--em:light-dark(#00a86b,#00c47d);--emk:light-dark(#00754a,#5fe0a8);--pk:light-dark(#ffd6e0,#3a1d26);--pki:light-dark(#5a1024,#ffc2d1);--ln:light-dark(#0a0a0a,#2b4a3c);--card:light-dark(#fff,#071f15);--neg:light-dark(#c0123c,#ff7a98);--fu:light-dark(#b8f0d6,#0f5a3a);--fd:light-dark(#ffc2d1,#6a1a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px)}
+.band{padding:clamp(22px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--emk)}.dn{color:var(--neg)}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.scroll{overflow-x:auto}.view[hidden]{display:none}
+.fu{animation:fu 1s}.fd{animation:fd 1s}@keyframes fu{from{background:var(--fu)}}@keyframes fd{from{background:var(--fd)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ln)}
+nav .wrap{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:8px max(5vw,16px)}
+.logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;margin-right:auto;color:inherit;text-decoration:none}
+.logo i{width:22px;height:22px;background:var(--em);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{color:inherit;text-decoration:none;font-weight:600;padding:10px 12px;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.live b{width:8px;height:8px;border-radius:50%;background:var(--em);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.25}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#panorama"><i></i>Mirante</a>
+  <div class="tabs" id="tabs"><a href="#panorama">Panorama</a><a href="#cripto">Cripto</a><a href="#teto">Preço-teto</a><a href="#comparar">Comparar</a></div>
+</div></nav>
+
+<!-- PANORAMA -->
+<style>
+.hd{display:flex;justify-content:space-between;align-items:end;gap:8px 16px;flex-wrap:wrap;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid var(--ln)}
+.tile{padding:14px;border-right:2px solid var(--ln)}.tile:last-child{border-right:0}
+.tile .n{font-weight:600;font-size:14px}.tile .v{font-size:clamp(20px,2vw,26px);font-weight:800}.tile .c{font-weight:600;font-size:14px}
+.tile.hot{background:var(--pk);color:var(--pki)}
+.sp{height:34px;margin-top:6px}.sp svg{width:100%;height:100%;display:block}
+.tbls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.tb{border:2px solid var(--ln)}.tb h3{margin:0;padding:10px 12px;font-size:16px;border-bottom:2px solid var(--ln);display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:right;padding:8px 12px}th:first-child{text-align:left}
+td{padding:7px 12px;border-top:1px solid light-dark(#e3e9e5,#163a2a);text-align:right}td:first-child{text-align:left;font-weight:600}
+@media(max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile:nth-child(3n){border-right:0}.tile:nth-child(-n+3){border-bottom:2px solid var(--ln)}.tbls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{border-right:2px solid var(--ln)!important;border-bottom:2px solid var(--ln)!important}.tile:nth-child(2n){border-right:0!important}.tile:nth-last-child(-n+2){border-bottom:0!important}.tbls{grid-template-columns:minmax(0,1fr)}td,th{padding:7px 8px}}
+</style>
+<main>
+<section class="view band" id="v-panorama"><div class="wrap">
+  <div class="hd"><h1>O mercado agora</h1><span class="live"><b></b>Simulando ao vivo · dados de exemplo</span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="tbls" id="tbls"></div>
+</div></section>
+
+<!-- CRIPTO -->
+<style>
+.cg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.bub{position:relative;border:2px solid var(--ln);min-height:420px;overflow:hidden;background:light-dark(#f6fbf8,#061a11)}
+.b{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.1;transition:left .6s,top .6s,width .6s,height .6s;color:#04140d}
+.b.g{background:radial-gradient(circle at 35% 30%,#7fe8b8,var(--em) 70%)}
+.b.r{background:radial-gradient(circle at 35% 30%,#ffd0dc,#f0507a 70%)}
+.b span{font-weight:600;font-size:.8em}
+.fg{border:2px solid var(--ln);padding:16px;display:flex;flex-direction:column;gap:10px}
+.fg .big{font-size:56px;font-weight:800;line-height:1}
+.fbar{height:14px;background:linear-gradient(90deg,#f0507a,#ffd6e0,#b8f0d6,var(--em));position:relative}
+.fbar i{position:absolute;top:-5px;width:4px;height:24px;background:var(--ink)}
+@media(max-width:800px){.cg{grid-template-columns:minmax(0,1fr)}.bub{min-height:340px}}
+</style>
+<section class="view band" id="v-cripto" hidden><div class="wrap">
+  <div class="hd"><h1>Panorama cripto</h1><span class="live"><b></b>Bolha maior = mexeu mais em 24h · dados de exemplo</span></div>
+  <div class="cg">
+    <div class="bub" id="bub"></div>
+    <div class="fg"><b>Índice de medo e ganância</b><div class="big num" id="fgv">38</div><div id="fgl" class="mut">Medo</div><div class="fbar"><i id="fgi"></i></div><div class="small mut" style="display:flex;justify-content:space-between"><span>Medo extremo</span><span>Ganância extrema</span></div>
+      <div class="small mut">Dominância do Bitcoin: <b class="num">57,8%</b></div></div>
+  </div>
+  <div class="tb scroll" style="margin-top:18px"><table><thead><tr><th>Moeda</th><th>Preço (US$)</th><th>24h</th><th>7d</th><th>Valor de mercado</th></tr></thead><tbody id="ctb"></tbody></table></div>
+</div></section>
+
+<!-- PREÇO-TETO -->
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:2px solid var(--ln);margin-bottom:26px}
+.ctl{padding:20px;display:flex;flex-direction:column;gap:16px}
+.f label{display:block;font-weight:600;margin-bottom:6px}
+select,.q{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--ln);background:var(--card);font-size:16px;border-radius:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ln)}
+.seg button{min-height:44px;border:0;background:var(--card);cursor:pointer;font-weight:600}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--em);height:40px}
+.rl{display:flex;justify-content:space-between;align-items:baseline}
+.res{background:var(--em);color:#04140d;padding:20px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.bigr{font-size:clamp(46px,7vw,84px);font-weight:800;line-height:1}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #04140d}.g3 div{padding-top:10px}.g3 b{display:block;font-size:20px}
+.verd{background:var(--pk);color:var(--pki);padding:10px 12px;font-weight:600}
+.st{font-size:13px;font-weight:600;padding:2px 8px;white-space:nowrap}.st.ok{background:var(--fu);color:var(--emk)}.st.no{background:var(--pk);color:var(--pki)}
+.mg{display:block;height:4px;background:var(--em);margin-top:3px}
+th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--ink)}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view band" id="v-teto" hidden><div class="wrap">
+  <div class="hd"><h1>Preço-teto das ações</h1><span class="small mut">Dados de exemplo · não é recomendação</span></div>
+  <div class="sim">
+    <div class="ctl">
+      <div class="f"><label for="tk">Simular uma ação</label><select id="tk"></select></div>
+      <div class="f"><label id="ml">Modelo</label><div class="seg" role="group" aria-labelledby="ml"><button id="mb">Bazin</button><button id="mgr">Graham</button></div></div>
+      <div class="f" id="yf"><div class="rl"><label for="yr">Rendimento que você quer</label><b class="num" id="yv"></b></div><input type="range" id="yr" min="3" max="12" step="0.5"></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div><div style="font-weight:600" id="rk"></div><div class="bigr num" id="rt"></div></div>
+      <div class="g3"><div><span class="small">Cotação</span><b class="num" id="rp"></b></div><div><span class="small">Dividendo 12m</span><b class="num" id="rd"></b></div><div><span class="small">Margem</span><b class="num" id="rm"></b></div></div>
+      <div class="verd" id="rv"></div>
+    </div>
+  </div>
+  <div class="hd"><h2 id="tcount"></h2><input class="q" id="q" placeholder="Buscar ticker ou empresa" style="max-width:320px" aria-label="Buscar ticker ou empresa"></div>
+  <div class="tb scroll"><table><thead><tr><th>Ação</th><th data-s="t">Teto (média)</th><th>Cotação</th><th data-s="m">Margem ↓</th><th>Status</th><th>Bazin 6%</th><th>Graham</th><th data-s="dy">DY</th><th>P/VP</th></tr></thead><tbody id="ttb"></tbody></table></div>
+  <p class="small mut">Teto (média) = média de Bazin a 6% e Graham. Bazin: dividendo 12m ÷ rendimento. Graham: √(22,5 × LPA × VPA). Margem = (teto − cotação) ÷ teto.</p>
+</div></section>
+
+<!-- COMPARAR -->
+<style>
+#v-comparar{background:var(--pk);color:var(--pki)}#v-comparar h1{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;padding:8px 14px;border:2px solid var(--ln);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border:2px solid var(--ln);background:var(--card);color:var(--ink)}
+.cc{padding:16px;border-right:2px solid var(--ln)}.cc:last-child{border-right:0}
+.cc h3{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}.cc h3 b{font-size:40px;line-height:1}
+.best{background:var(--em);color:#04140d;font-size:12px;font-weight:600;padding:2px 8px;margin-left:6px}
+.row{margin-top:10px}.row .t{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:10px;background:light-dark(#e8efe9,#123326);margin-top:4px}.bar i{display:block;height:100%;background:var(--em)}
+@media(max-width:720px){.cc{border-right:0;border-bottom:2px solid var(--ln)}.cc:last-child{border-bottom:0}}
+</style>
+<section class="view band" id="v-comparar" hidden><div class="wrap">
+  <div class="hd"><h1>Compare até 4 ações</h1><span class="small">Nota 0–100 · preço 35% · renda 20% · dividendo 20% · resiliência 25%</span></div>
+  <div class="chips" id="chips"></div>
+  <div class="cards" id="cards"></div>
+</div></section>
+</main>
+
+<footer class="band small mut" style="border-top:2px solid var(--ln)"><div class="wrap">Mirante é um protótipo. Todos os números são de exemplo e nada aqui é recomendação de investimento.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=x=>'R$ '+fmt(x);
+const pct=(x,d=2)=>(x>0?'+':'')+fmt(x,d)+'%';
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const st={tk:'BBAS3',m:'bazin',y:6,cmp:['VALE3','PETR4'],srt:'m',q:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mirante2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mirante2',JSON.stringify(st))}catch(e){}};
+
+/* ---------- dados de exemplo ---------- */
+const mk=(n,v,c,d=2)=>({n,v,c,d,o:v/(1+c/100),h:Array.from({length:24},(_,i)=>v/(1+c/100)*(1+(Math.sin(i*1.7+v)*.004)+c/100*i/23))});
+const T=[mk('Ibovespa',128450.3,0.8),mk('S&P 500',6120.4,-0.3),mk('DXY',104.98,0.13),mk('USD/BRL',5.4231,0.2,4),mk('Petróleo Brent',74.10,-1.1),mk('BTC/USD',96300,2.4)];
+const G=[
+['Índices · Américas',[mk('Ibovespa',128450.3,0.8),mk('IFIX',3301.2,-0.2),mk('Small Caps',105.6,-0.1),mk('IBrX 50',21480.5,0.6),mk('S&P 500',6120.4,-0.3),mk('Nasdaq',20110.8,-0.5),mk('Dow Jones',44820.1,0.1),mk('VIX',15.2,3.9)]],
+['Índices · Europa',[mk('FTSE 100',8320.6,0.1),mk('DAX',20150.2,0.3),mk('CAC 40',7380.4,-0.2),mk('Euro Stoxx 50',4920.7,0.1),mk('IBEX 35',11900.3,-0.4),mk('SMI',11650.9,-0.3)]],
+['Índices · Ásia e Oceania',[mk('Nikkei 225',39400.5,1.6),mk('Hang Seng',19800.2,-0.6),mk('Shanghai',3360.1,-0.1),mk('KOSPI',2480.3,1.2),mk('Nifty 50',24300.6,-0.1),mk('S&P/ASX 200',8420.4,0.3)]],
+['Moedas',[mk('USD/BRL',5.4231,0.2,4),mk('EUR/BRL',5.7104,0.1,4),mk('GBP/BRL',6.8812,-0.1,4),mk('EUR/USD',1.0536,-0.1,4),mk('USD/JPY',150.21,0.3)]],
+['Commodities',[mk('Brent',74.10,-1.1),mk('WTI',70.42,-1.3),mk('Ouro',2650.3,0.4),mk('Prata',30.82,0.9),mk('Minério de ferro',103.5,-0.7),mk('Soja',9.95,0.2)]],
+['ETFs',[mk('BOVA11',124.80,0.8),mk('IVVB11',335.20,-0.1),mk('SMAL11',105.6,-0.1),mk('HASH11',62.40,2.1),mk('GOLD11',14.32,0.4)]]];
+const C=[['BTC','Bitcoin',96300,2.4,5.1,1905],['ETH','Ethereum',3610,1.1,-2.3,435],['XRP','XRP',2.35,5.8,22.4,134],['SOL','Solana',228,-3.2,-6.1,109],['BNB','BNB',690,0.6,3.2,99],['DOGE','Dogecoin',0.41,3.4,-4.4,60],['ADA','Cardano',1.05,-1.9,8.8,37],['AVAX','Avalanche',48.2,-4.6,-9.1,20],['LINK','Chainlink',24.5,2.0,14.2,15],['TON','Toncoin',6.2,-2.5,-1.1,15],['DOT','Polkadot',9.1,-0.8,4.6,14],['LTC','Litecoin',128,0.9,-3.5,10]].map(([s,n,p,c,w,m])=>({s,n,p,c,w,m}));
+const A=[
+{t:'BBAS3',n:'Banco do Brasil',p:24.10,d:2.20,l:5.10,v:31.0,a:10,o:28},{t:'PETR4',n:'Petrobras',p:36.50,d:4.30,l:6.20,v:31.5,a:7,o:34},
+{t:'VALE3',n:'Vale',p:58.20,d:4.80,l:7.10,v:45.0,a:9,o:30},{t:'ITUB4',n:'Itaú Unibanco',p:37.80,d:2.60,l:4.20,v:21.0,a:10,o:22},
+{t:'TAEE11',n:'Taesa',p:35.40,d:3.40,l:3.60,v:21.5,a:10,o:16},{t:'BBSE3',n:'BB Seguridade',p:38.90,d:3.60,l:4.30,v:7.0,a:10,o:18},
+{t:'CMIG4',n:'Cemig',p:11.20,d:1.05,l:1.60,v:9.4,a:10,o:25},{t:'WIZC3',n:'Wiz Co',p:7.10,d:0.62,l:0.95,v:5.2,a:8,o:38},
+{t:'ITSA4',n:'Itaúsa',p:10.60,d:0.75,l:1.40,v:8.1,a:10,o:20},{t:'CXSE3',n:'Caixa Seguridade',p:15.30,d:1.10,l:1.30,v:4.1,a:4,o:22},
+{t:'BBDC4',n:'Bradesco',p:14.66,d:1.15,l:1.95,v:16.4,a:10,o:27},{t:'MGLU3',n:'Magazine Luiza',p:9.40,d:0,l:0.10,v:13.2,a:2,o:58}];
+
+/* ---------- rotas por aba ---------- */
+const V=['panorama','cripto','teto','comparar'];
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:'panorama';
+  V.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='cripto')bubbles();}
+addEventListener('hashchange',route);
+
+/* ---------- panorama ---------- */
+const chg=r=>(r.v/r.o-1)*100;
+function spark(h,up){const mn=Math.min(...h),mx=Math.max(...h),rg=mx-mn||1;
+  return `<svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${h.map((v,i)=>`${(i/(h.length-1)*100).toFixed(1)},${(33-(v-mn)/rg*30).toFixed(1)}`).join(' ')}" fill="none" stroke="${up?'var(--em)':'var(--neg)'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function drawTiles(){$('tiles').innerHTML=T.map((r,i)=>{const c=chg(r);return `<div class="tile${Math.abs(c)>2?' hot':''}" id="t${i}"><div class="n">${r.n}</div><div class="v num">${fmt(r.v,r.d)}</div><div class="c num ${c>=0?'up':'dn'}">${c>=0?'▲':'▼'} ${pct(c)}</div><div class="sp">${spark(r.h,c>=0)}</div></div>`}).join('')}
+$('tbls').innerHTML=G.map(([t,rs],g)=>`<div class="tb"><h3>${t}<span class="small mut">a cada 2s</span></h3><table><thead><tr><th>Ativo</th><th>Últ. preço</th><th>Var.</th></tr></thead><tbody>${rs.map((r,i)=>`<tr><td>${r.n}</td><td class="num" id="p${g}_${i}"></td><td class="num" id="c${g}_${i}"></td></tr>`).join('')}</tbody></table></div>`).join('');
+function cell(g,i,dir){const r=G[g][1][i],c=chg(r),p=$('p'+g+'_'+i),q=$('c'+g+'_'+i);
+  p.textContent=fmt(r.v,r.d);q.textContent=pct(c);q.className='num '+(c>=0?'up':'dn');
+  if(dir){p.classList.remove('fu','fd');void p.offsetWidth;p.classList.add(dir>0?'fu':'fd')}}
+G.forEach(([,rs],g)=>rs.forEach((_,i)=>cell(g,i,0)));drawTiles();
+function tick(){
+  G.forEach(([,rs],g)=>rs.forEach((r,i)=>{if(Math.random()<.3){const k=(Math.random()-.5)*.0016;r.v*=1+k;cell(g,i,k)}}));
+  T.forEach(r=>{const k=(Math.random()-.5)*.0012;r.v*=1+k;r.h.push(r.v);r.h.shift();r.f=k});
+  drawTiles();T.forEach((r,i)=>{if(Math.abs(r.f)>.0003)$('t'+i).classList.add(r.f>0?'fu':'fd')});
+  C.forEach(c=>{if(Math.random()<.4){const k=(Math.random()-.5)*.004;c.p*=1+k;c.c+=k*100;c.f=k}else c.f=0});
+  ctable();if(!$('v-cripto').hidden)bubbles();
+}
+
+/* ---------- cripto ---------- */
+const cp=p=>p>=100?fmt(p,0):p>=1?fmt(p,2):fmt(p,4);
+function ctable(){$('ctb').innerHTML=C.map(c=>`<tr><td>${c.s} <span class="mut small">${c.n}</span></td><td class="num ${c.f>0?'fu':c.f<0?'fd':''}">${cp(c.p)}</td><td class="num ${c.c>=0?'up':'dn'}">${pct(c.c)}</td><td class="num ${c.w>=0?'up':'dn'}">${pct(c.w,1)}</td><td class="num">US$ ${fmt(c.m,0)} bi</td></tr>`).join('')}
+function bubbles(){const box=$('bub'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const mx=Math.max(...C.map(c=>Math.abs(c.c))),base=Math.min(W,H)/7.5;
+  const B=C.map(c=>({c,r:base*(0.55+0.85*Math.abs(c.c)/mx)})).sort((a,b)=>b.r-a.r);
+  const P=[];B.forEach((b,k)=>{let best=null;for(let a=0;a<1400&&!best;a++){const ang=a*.35,rad=a*.9,x=W/2+Math.cos(ang)*rad,y=H/2+Math.sin(ang)*rad*.8;
+    if(x-b.r<2||x+b.r>W-2||y-b.r<2||y+b.r>H-2)continue;if(P.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+b.r+4))best={x,y}}
+    if(!best){b.r*=.7;best={x:b.r+4+(k*37)%Math.max(1,W-2*b.r-8),y:H-b.r-4}}P.push({...best,r:b.r,c:b.c})});
+  box.innerHTML=P.map(p=>`<div class="b ${p.c.c>=0?'g':'r'}" style="left:${p.x-p.r}px;top:${p.y-p.r}px;width:${2*p.r}px;height:${2*p.r}px;font-size:${Math.max(11,p.r/3.2)}px">${p.c.s}<span>${pct(p.c.c,1)}</span></div>`).join('')}
+const fg=38;$('fgv').textContent=fg;$('fgl').textContent=fg<25?'Medo extremo':fg<45?'Medo':fg<55?'Neutro':fg<75?'Ganância':'Ganância extrema';$('fgi').style.left=fg+'%';
+const bro=new ResizeObserver(bubbles);bro.observe($('bub'));ctable();
+
+/* ---------- preço-teto ---------- */
+const baz=(a,y)=>a.d/(y/100),gra=a=>Math.sqrt(22.5*a.l*a.v);
+const med=a=>a.d>0?(baz(a,6)+gra(a))/2:gra(a);
+$('tk').innerHTML=A.filter(a=>a.d>0).map(a=>`<option value="${a.t}">${a.t} · ${a.n}</option>`).join('');
+const get=t=>A.find(x=>x.t===t)||A[0];
+function calc(){const a=get(st.tk),Tt=st.m==='bazin'?baz(a,st.y):gra(a),m=(Tt-a.p)/Tt;
+  $('tk').value=a.t;$('yr').value=st.y;$('yv').textContent=fmt(st.y,1)+'%';
+  $('mb').setAttribute('aria-pressed',st.m==='bazin');$('mgr').setAttribute('aria-pressed',st.m==='graham');$('yf').style.display=st.m==='bazin'?'':'none';
+  $('rk').textContent='Preço-teto de '+a.t+(st.m==='bazin'?' a '+fmt(st.y,1)+'%':' por Graham');
+  $('rt').textContent=brl(Tt);$('rp').textContent=brl(a.p);$('rd').textContent=brl(a.d);$('rm').textContent=pct(m*100,1);
+  $('rv').textContent=m>=.15?'Cotação bem abaixo do teto: tem folga.':m>=0?'Cotação pouco abaixo do teto: folga pequena.':'Cotação acima do teto: por este modelo, está cara.';save()}
+$('tk').onchange=e=>{st.tk=e.target.value;calc()};$('yr').oninput=e=>{st.y=+e.target.value;calc()};
+$('mb').onclick=()=>{st.m='bazin';calc()};$('mgr').onclick=()=>{st.m='graham';calc()};
+function ttable(){const q=st.q.toLowerCase();
+  const L=A.filter(a=>(a.t+a.n).toLowerCase().includes(q)).map(a=>{const t=med(a);return{a,t,m:(t-a.p)/t,dy:a.d/a.p}});
+  L.sort((x,y)=>st.srt==='t'?y.t-x.t:st.srt==='dy'?y.dy-x.dy:y.m-x.m);
+  $('tcount').textContent=`${L.length} ações · ${L.filter(x=>x.m>0).length} com margem positiva`;
+  $('ttb').innerHTML=L.map(({a,t,m,dy})=>`<tr><td>${a.t} <span class="mut small">${a.n}</span></td><td class="num">${brl(t)}</td><td class="num">${brl(a.p)}</td><td class="num ${m>=0?'up':'dn'}">${pct(m*100)}${m>0?`<span class="mg" style="width:${Math.min(100,m*150)}%"></span>`:''}</td><td><span class="st ${m>0?'ok':'no'}">${m>0?'Margem positiva':'Sem margem'}</span></td><td class="num">${a.d>0?brl(baz(a,6)):'–'}</td><td class="num">${brl(gra(a))}</td><td class="num">${a.d>0?fmt(dy*100,1)+'%':'–'}</td><td class="num">${fmt(a.p/a.v)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Nenhuma ação encontrada.</td></tr>';save()}
+$('q').value=st.q;$('q').oninput=e=>{st.q=e.target.value;ttable()};
+document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{st.srt=th.dataset.s;ttable()});
+
+/* ---------- comparar ---------- */
+function score(a){const t=baz(a,6),m=a.d>0?(t-a.p)/t:-1;
+  const p=cl((m+.3)/.6*100,0,100),r=cl(a.d/a.p/.12*100,0,100),q=a.a*10,s=cl((60-a.o)/45*100,0,100);
+  return{p,r,q,s,t:Math.round(p*.35+r*.2+q*.2+s*.25),dy:a.d/a.p}}
+function cmp(){$('chips').innerHTML=A.map(a=>`<button class="chip" data-t="${a.t}" aria-pressed="${st.cmp.includes(a.t)}">${a.t}</button>`).join('');
+  const L=st.cmp.map(get).map(a=>({a,s:score(a)})),top=Math.max(...L.map(x=>x.s.t));
+  const r=(k,v)=>`<div class="row"><div class="t"><span>${k}</span><span class="num">${Math.round(v)}</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`;
+  $('cards').innerHTML=L.length?L.map(({a,s})=>`<div class="cc"><h3><span>${a.t}${s.t===top&&L.length>1?'<span class="best">maior nota</span>':''}</span><b class="num">${s.t}</b></h3><div class="small mut">${a.n} · ${brl(a.p)}</div>${r('Preço',s.p)}${r('Renda · '+fmt(s.dy*100,1)+'% a.a.',s.r)}${r('Dividendo · '+a.a+' de 10 anos',s.q)}${r('Resiliência · vol. '+a.o+'%',s.s)}</div>`).join(''):'<div style="padding:20px" class="mut">Escolha uma ação acima para comparar.</div>';save()}
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t,i=st.cmp.indexOf(t);
+  if(i>=0)st.cmp.splice(i,1);else{if(st.cmp.length>=4)st.cmp.shift();st.cmp.push(t)}cmp()};
+
+calc();ttable();cmp();route();setInterval(tick,2000);
+}
+</script>
+</body>
+</html>
