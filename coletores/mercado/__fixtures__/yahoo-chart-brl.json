@@ -1,0 +1,102 @@
+{
+    "chart": {
+        "result": [
+            {
+                "meta": {
+                    "currency": "BRL",
+                    "symbol": "BRL=X",
+                    "exchangeName": "CCY",
+                    "fullExchangeName": "CCY",
+                    "instrumentType": "CURRENCY",
+                    "firstTradeDate": 1070236800,
+                    "regularMarketTime": 1796401051,
+                    "hasPrePostMarketData": false,
+                    "gmtoffset": 0,
+                    "timezone": "GMT",
+                    "exchangeTimezoneName": "Europe/London",
+                    "regularMarketPrice": 5.6736,
+                    "regularMarketChangePercent": 0.471,
+                    "fulldayPrice": 5.6736,
+                    "fulldayChange": 0.0266,
+                    "fulldayChangePercent": 0.471,
+                    "fiftyTwoWeekHigh": 5.9998,
+                    "fiftyTwoWeekLow": 4.8812,
+                    "regularMarketDayHigh": 5.712,
+                    "regularMarketDayLow": 5.647,
+                    "regularMarketVolume": 0,
+                    "longName": "USD/BRL",
+                    "shortName": "USD/BRL",
+                    "chartPreviousClose": 5.647,
+                    "priceHint": 4,
+                    "currentTradingPeriod": {
+                        "pre": {
+                            "timezone": "GMT",
+                            "end": 1796342400,
+                            "start": 1796342400,
+                            "gmtoffset": 0
+                        },
+                        "regular": {
+                            "timezone": "GMT",
+                            "end": 1796428740,
+                            "start": 1796342400,
+                            "gmtoffset": 0
+                        },
+                        "post": {
+                            "timezone": "GMT",
+                            "end": 1796428740,
+                            "start": 1796428740,
+                            "gmtoffset": 0
+                        }
+                    },
+                    "dataGranularity": "1d",
+                    "range": "1d",
+                    "validRanges": [
+                        "1d",
+                        "5d",
+                        "1mo",
+                        "3mo",
+                        "6mo",
+                        "1y",
+                        "2y",
+                        "5y",
+                        "10y",
+                        "ytd",
+                        "max"
+                    ]
+                },
+                "timestamp": [
+                    1796401051
+                ],
+                "indicators": {
+                    "quote": [
+                        {
+                            "low": [
+                                5.646999835968018
+                            ],
+                            "volume": [
+                                0
+                            ],
+                            "open": [
+                                5.646999835968018
+                            ],
+                            "close": [
+                                5.673600196838379
+                            ],
+                            "high": [
+                                5.711999893188477
+                            ]
+                        }
+                    ],
+                    "adjclose": [
+                        {
+                            "adjclose": [
+                                5.673600196838379
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "error": null
+    }
+}
