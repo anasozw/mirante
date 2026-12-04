@@ -1,5 +1,5 @@
 /**
- * Tipos do banco do Mirante, iguais a `supabase/migrations/0001_inicial.sql`.
+ * Tipos do banco do Bullio, iguais a `supabase/migrations/0001_inicial.sql`.
  * Escritos à mão no formato do `supabase gen types typescript`, para o cliente
  * do Supabase ficar tipado (`SupabaseClient<Database>`).
  *

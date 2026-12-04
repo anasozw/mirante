@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirante — mercado</title>
+<title>Bullio — mercado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ nav .wrap{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:8p
 .live b{width:8px;height:8px;border-radius:50%;background:var(--em);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.25}}
 </style>
 <nav><div class="wrap">
-  <a class="logo" href="#panorama"><i></i>Mirante</a>
+  <a class="logo" href="#panorama"><i></i>Bullio</a>
   <div class="tabs" id="tabs"><a href="#panorama">Panorama</a><a href="#cripto">Cripto</a><a href="#teto">Preço-teto</a><a href="#comparar">Comparar</a></div>
 </div></nav>
 
@@ -149,7 +149,7 @@ th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--ink)}
 </div></section>
 </main>
 
-<footer class="band small mut" style="border-top:2px solid var(--ln)"><div class="wrap">Mirante é um protótipo. Todos os números são de exemplo e nada aqui é recomendação de investimento.</div></footer>
+<footer class="band small mut" style="border-top:2px solid var(--ln)"><div class="wrap">Bullio é um protótipo. Todos os números são de exemplo e nada aqui é recomendação de investimento.</div></footer>
 
 <script>
 {
@@ -159,8 +159,8 @@ const brl=x=>'R$ '+fmt(x);
 const pct=(x,d=2)=>(x>0?'+':'')+fmt(x,d)+'%';
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const st={tk:'BBAS3',m:'bazin',y:6,cmp:['VALE3','PETR4'],srt:'m',q:''};
-try{Object.assign(st,JSON.parse(localStorage.getItem('mirante2')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('mirante2',JSON.stringify(st))}catch(e){}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bullio2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bullio2',JSON.stringify(st))}catch(e){}};
 
 /* ---------- dados de exemplo ---------- */
 const mk=(n,v,c,d=2)=>({n,v,c,d,o:v/(1+c/100),h:Array.from({length:24},(_,i)=>v/(1+c/100)*(1+(Math.sin(i*1.7+v)*.004)+c/100*i/23))});

@@ -1,4 +1,4 @@
--- Mirante · lista de ativos (a mesma de src/dados-exemplo/ativos.ts)
+-- Bullio · lista de ativos (a mesma de src/dados-exemplo/ativos.ts)
 -- Rode depois da migration. Pode rodar de novo: atualiza o que já existe.
 
 insert into ativos (id, nome, tipo, grupo, casas, ordem, fonte) values

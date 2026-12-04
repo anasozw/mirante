@@ -43,7 +43,7 @@ export function Segmentado<T extends string>({
               aria-pressed={ativo}
               onClick={() => aoMudar(o.valor)}
               className={`min-h-11 cursor-pointer border-0 font-semibold ${
-                ativo ? "bg-tinta text-fundo" : "bg-cartao text-tinta"
+                ativo ? "bg-marca text-sobre-marca" : "bg-cartao text-tinta"
               }`}
             >
               {o.rotulo}

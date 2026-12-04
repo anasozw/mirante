@@ -1,6 +1,6 @@
 "use client";
 
-export const CHAVE_TEMA = "mirante-tema";
+export const CHAVE_TEMA = "bullio-tema";
 
 /**
  * Script que roda antes da pintura (no <head>) e aplica o tema salvo,

@@ -1,4 +1,4 @@
-# Regras para todos os agentes do Mirante
+# Regras para todos os agentes do Bullio
 
 Leia `PLANO.md` antes de começar. A sua tarefa está em `tarefas/`.
 
@@ -8,7 +8,7 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 
 | Pasta | Dono |
 |---|---|
-| `supabase/`, `src/types/`, `src/lib/supabase.ts`, `src/lib/formato.ts`, `src/components/ui/`, `src/app/layout.tsx`, `src/dados-exemplo/` | 00 Fundação |
+| `supabase/`, `src/types/`, `src/lib/supabase.ts`, `src/lib/formato.ts`, `src/components/ui/`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/manifest.ts`, `src/dados-exemplo/`, `public/marca/` | 00 Fundação |
 | `coletores/mercado/` | 01 Coletor de mercado |
 | `coletores/cripto/` | 02 Coletor cripto |
 | `coletores/fundamentos/`, `src/lib/teto.ts`, `src/lib/teto.test.ts` | 03 Fundamentos e fórmulas |
@@ -24,10 +24,29 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 - Textos da interface em português do Brasil. Nomes de código podem ser em português (já usados no banco).
 - Números no formato brasileiro: use `src/lib/formato.ts` (`brl`, `num`, `pct`). Nunca formate na mão.
 - Tipos do banco vêm de `src/types/`. Não redefina tipos de tabela em outro lugar.
-- Visual: siga `referencia/prototipo.html` (cores, fonte Schibsted Grotesk, blocos retangulares com borda de 2px, claro e escuro).
+- Visual: `referencia/prototipo.html` vale para **layout e comportamento** (fonte Schibsted Grotesk, blocos retangulares com borda de 2px, claro e escuro), **não para as cores**.
+- Cores da marca Bullio: preto `#0b0b0b` e dourado `#e8b931`. Todo destaque (aba ativa, botão ou chip escolhido, selos, barras, foco, bloco de resultado) é preto e dourado: use `bg-marca text-sobre-marca`, `bg-dourado text-preto`, `Selo` e `Barra` de `src/components/ui/`. O verde-esmeralda do protótipo **não** é usado como destaque.
+- Verde e vermelho só para alta e queda de preço: `text-sobe`, `text-cai`, `Variacao`, `pisca-sobe`/`pisca-cai`. Use as cores de `src/app/globals.css` (lista no README), nunca hexadecimais soltos.
+- Logo e ícones em `public/marca/`. Nome do produto na interface: "Bullio".
 - Chaves e tokens só em `.env.local` (nunca no código, nunca em commit). Liste as variáveis novas em `.env.example`.
 - Todo dado de exemplo deve estar marcado como exemplo na tela.
 - Rodapé de todas as páginas: "Nada aqui é recomendação de investimento."
+
+## Decisões da Fundação (valem para todos)
+
+**Banco e ativos**
+- Lista de ativos: `supabase/seed.sql`, igual a `src/dados-exemplo/ativos.ts` (um teste confere). Ids: `IBOV`, `IFIX`, `SMLL`, `IBXL`, `SPX`, `IXIC`, `DJI`, `VIX`, `FTSE`, `DAX`, `CAC40`, `STOXX50E`, `IBEX`, `SMI`, `N225`, `HSI`, `SSEC`, `KOSPI`, `NIFTY50`, `ASX200`, `DXY`, `USDBRL`, `EURBRL`, `GBPBRL`, `EURUSD`, `USDJPY`, `BRENT`, `WTI`, `OURO`, `PRATA`, `MINERIO`, `SOJA`, os ETFs e as ações pelo ticker da B3 (`BOVA11`, `PETR4`…) e as criptos pelo símbolo (`BTC`, `ETH`…).
+- `grupo`: `americas`, `europa`, `asia`, `moedas`, `commodities`, `etfs`, mais **`acoes`** e **`cripto`**. Títulos na tela: `ROTULO_GRUPO` em `src/types/rotulos.ts`.
+- **DXY não tem grupo** (`grupo = null`): aparece só nos cartões do topo do Panorama (`CARTOES_PANORAMA`), não nas tabelas.
+- `fonte`: índices da B3, ETFs e ações = `brapi`; índices de fora, DXY, moedas e commodities = `yahoo`; criptos = `coingecko`. O banco guarda só o id; cada coletor tem o próprio mapa de id → símbolo da fonte (ex.: `SPX` → `^GSPC`).
+- **A Selic não é um ativo**: fica em `indicadores` (`chave = 'selic'`), junto com `medo_ganancia` e `dominancia_btc`.
+- Cripto: `preco` e `valor_mercado` em US$; `var_dia` é a variação de 24 h.
+
+**Next.js 16 com Cache Components** (`cacheComponents: true`)
+- Esta versão muda bastante: leia `node_modules/next/dist/docs/` antes de usar uma API.
+- `params` e `searchParams` são Promises. Quem lê precisa estar dentro de `<Suspense>` (veja `src/app/acao/[ticker]/page.tsx`); senão o build falha.
+- Dados que mudam a cada requisição (Supabase, `Date.now()`, `new Date()`) em Server Components também precisam de `<Suspense>` ou de `"use cache"`. Telas ao vivo leem no navegador (componente `"use client"`).
+- Horários na tela: `hora()`/`dataBr()` de `formato.ts` (fuso de Brasília), para o servidor e o navegador mostrarem o mesmo.
 
 ## Antes de dizer que terminou
 

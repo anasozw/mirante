@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BotaoTema, SCRIPT_TEMA } from "@/components/ui/BotaoTema";
@@ -14,9 +15,17 @@ const fonte = Schibsted_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Mirante — mercado", template: "%s · Mirante" },
+  title: { default: "Bullio — mercado", template: "%s · Bullio" },
+  applicationName: "Bullio",
   description:
     "Cotações ao vivo, panorama cripto, preço-teto de ações (Bazin e Graham), comparador e notícias que movem o mercado.",
+  icons: {
+    icon: [
+      { url: "/marca/favicon.svg", type: "image/svg+xml" },
+      { url: "/marca/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/marca/apple-touch-icon-180.png", sizes: "180x180" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,12 +38,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <nav className="sticky top-0 z-10 border-b-2 border-linha bg-fundo">
           <div className="miolo flex flex-wrap items-center gap-x-[18px] gap-y-1 px-[max(5vw,16px)] py-2">
-            <Link href="/" className="mr-auto flex items-center gap-2 text-xl font-extrabold no-underline">
-              <i
-                aria-hidden="true"
-                className="size-[22px] bg-esmeralda [clip-path:polygon(0_100%,50%_0,100%_100%)]"
+            <Link href="/" className="mr-auto flex items-center">
+              {/* Uma versão por tema; o CSS (globals.css) mostra só a certa. */}
+              <Image
+                src="/marca/bullio-logo-fundo-claro.svg"
+                alt="Bullio"
+                width={119}
+                height={32}
+                unoptimized
+                priority
+                className="logo-claro h-8 w-auto"
               />
-              Mirante
+              <Image
+                src="/marca/bullio-logo-fundo-escuro.svg"
+                alt="Bullio"
+                width={119}
+                height={32}
+                unoptimized
+                priority
+                className="logo-escuro h-8 w-auto"
+              />
             </Link>
             <Suspense fallback={<AbasSemMarcacao />}>
               <AbasNavegacao />

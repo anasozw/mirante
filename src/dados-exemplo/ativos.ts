@@ -1,7 +1,7 @@
 import type { Ativo, FonteAtivo, GrupoAtivo, TipoAtivo } from "@/types/banco";
 
 /**
- * Lista de ativos do Mirante (a mesma de `supabase/seed.sql`).
+ * Lista de ativos do Bullio (a mesma de `supabase/seed.sql`).
  * Um teste confere que os dois arquivos estão iguais.
  */
 

@@ -1,8 +1,8 @@
-# Mirante — plano do projeto
+# Bullio — plano do projeto
 
 Site de dados de mercado e preço-teto de ações. Cotações que piscam em tempo real, panorama cripto, preço-teto (Bazin e Graham), comparador e notícias que movem o mercado.
 
-O protótipo visual está em `referencia/prototipo.html` (abra no navegador). Ele é a referência de **visual e comportamento**; os dados dele são de exemplo.
+O protótipo visual está em `referencia/prototipo.html` (abra no navegador). Ele é a referência de **layout e comportamento**; os dados dele são de exemplo. As cores **não** seguem o protótipo: a marca Bullio é preto `#0b0b0b` e dourado `#e8b931` (regras em `CLAUDE.md`).
 
 > Nada no site é recomendação de investimento. Isso aparece no rodapé de todas as páginas.
 

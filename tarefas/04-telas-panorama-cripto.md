@@ -16,4 +16,4 @@ As duas telas com preços que piscam quando mudam.
 6. Funciona bem em celular (360 px) e no modo escuro.
 
 ## Pronto quando
-Com dados de exemplo, as duas telas ficam iguais ao protótipo e piscam. Com o coletor rodando, piscam com dados reais.
+Com dados de exemplo, as duas telas ficam iguais ao protótipo (no layout; cores da marca, ver `CLAUDE.md`) e piscam. Com o coletor rodando, piscam com dados reais.

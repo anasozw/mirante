@@ -1,8 +1,8 @@
-# Mirante
+# Bullio
 
 Site de dados de mercado e preço-teto de ações: cotações que piscam em tempo real, panorama cripto, preço-teto (Bazin e Graham), comparador e notícias que movem o mercado.
 
-Plano: [`PLANO.md`](PLANO.md) · regras para agentes: [`CLAUDE.md`](CLAUDE.md) · tarefas: [`tarefas/`](tarefas) · visual: [`referencia/prototipo.html`](referencia/prototipo.html).
+Plano: [`PLANO.md`](PLANO.md) · regras para agentes: [`CLAUDE.md`](CLAUDE.md) · tarefas: [`tarefas/`](tarefas) · layout: [`referencia/prototipo.html`](referencia/prototipo.html) · marca: [`public/marca/`](public/marca).
 
 > Nada aqui é recomendação de investimento.
 
@@ -77,10 +77,17 @@ aoEncerrar(parar);
 | `src/lib/supabase.ts` | `supabaseNavegador()` (com Realtime) e `supabaseServidor()`, ambos só leitura |
 | `src/lib/formato.ts` | `brl`, `usd`, `num`, `pct`, `compacto`, `hora`, `dataBr`, `haQuanto` |
 | `src/dados-exemplo/` | dados do protótipo no formato das tabelas e `usarExemplo()` |
-| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `AvisoExemplo`, `AoVivo`, `Cabecalho` |
+| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho` |
 | `src/app/globals.css` | cores (claro/escuro), classes `pisca-sobe`/`pisca-cai`, `faixa`, `miolo`, `num` |
+| `src/app/manifest.ts` | manifest do app (ícones de `public/marca/`) |
+| `public/marca/` | logo (claro, escuro, com fundo), ícones e favicons |
 
-Cores no Tailwind: `bg-fundo`, `text-tinta`, `text-mudo`, `bg-esmeralda`, `text-sobe`, `text-cai`, `bg-rosa`, `text-rosa-tinta`, `border-linha`, `border-linha-fina`, `bg-cartao`, `bg-trilho`, `bg-suave`, `text-sobre-esmeralda`.
+Cores no Tailwind:
+
+- Base: `bg-fundo`, `text-tinta`, `text-mudo`, `border-linha`, `border-linha-fina`, `bg-cartao`, `bg-trilho`, `bg-suave`
+- Marca (destaques): `bg-marca` + `text-sobre-marca` (preto/dourado no claro, dourado/preto no escuro), `bg-dourado`, `text-preto`, `text-dourado-texto` (dourado legível como texto em fundo claro)
+- Preço (só alta e queda): `text-sobe`, `text-cai`, `pisca-sobe`, `pisca-cai`
+- Rosa do protótipo: `bg-rosa`, `text-rosa-tinta`
 
 ## Observações sobre o Next.js 16
 

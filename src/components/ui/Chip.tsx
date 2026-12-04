@@ -12,7 +12,7 @@ export function Chip({ ativo = false, className = "", type = "button", ...resto 
       type={type}
       aria-pressed={ativo}
       className={`min-h-11 cursor-pointer border-2 border-linha px-3.5 py-2 font-semibold ${
-        ativo ? "bg-tinta text-fundo" : "bg-cartao text-tinta"
+        ativo ? "bg-marca text-sobre-marca" : "bg-cartao text-tinta"
       } ${className}`}
       {...resto}
     />

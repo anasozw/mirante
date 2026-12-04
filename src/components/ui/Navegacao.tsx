@@ -29,7 +29,7 @@ function Abas({ ativa }: { ativa: string | null }) {
           href={a.href}
           aria-current={a.href === ativa ? "page" : undefined}
           className={`px-3 py-2.5 font-semibold whitespace-nowrap no-underline ${
-            a.href === ativa ? "bg-tinta text-fundo" : "text-inherit"
+            a.href === ativa ? "bg-marca text-sobre-marca" : "text-inherit"
           }`}
         >
           {a.rotulo}

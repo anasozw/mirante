@@ -1,4 +1,4 @@
--- Mirante · schema inicial
+-- Bullio · schema inicial
 -- Leitura pública (anon e authenticated), escrita só com a chave de serviço (service_role ignora RLS).
 -- Realtime ligado em cotacoes e noticias.
 
