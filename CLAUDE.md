@@ -26,6 +26,7 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 - Tipos do banco vêm de `src/types/`. Não redefina tipos de tabela em outro lugar.
 - Visual: `referencia/prototipo.html` vale para **layout e comportamento** (fonte Schibsted Grotesk, blocos retangulares com borda de 2px, claro e escuro), **não para as cores**.
 - Cores da marca Bullio: preto `#0b0b0b` e dourado `#e8b931`. Todo destaque (aba ativa, botão ou chip escolhido, selos, barras, foco, bloco de resultado) é preto e dourado: use `bg-marca text-sobre-marca`, `bg-dourado text-preto`, `Selo` e `Barra` de `src/components/ui/`. O verde-esmeralda do protótipo **não** é usado como destaque.
+- O rosa do protótipo **não** é usado. Onde ele aparecia (cartão em destaque do Panorama, veredito do simulador, fundo do Comparar), use `bg-realce text-sobre-realce`.
 - Verde e vermelho só para alta e queda de preço: `text-sobe`, `text-cai`, `Variacao`, `pisca-sobe`/`pisca-cai`. Use as cores de `src/app/globals.css` (lista no README), nunca hexadecimais soltos.
 - Logo e ícones em `public/marca/`. Nome do produto na interface: "Bullio".
 - Chaves e tokens só em `.env.local` (nunca no código, nunca em commit). Liste as variáveis novas em `.env.example`.

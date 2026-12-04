@@ -87,7 +87,7 @@ Cores no Tailwind:
 - Base: `bg-fundo`, `text-tinta`, `text-mudo`, `border-linha`, `border-linha-fina`, `bg-cartao`, `bg-trilho`, `bg-suave`
 - Marca (destaques): `bg-marca` + `text-sobre-marca` (preto/dourado no claro, dourado/preto no escuro), `bg-dourado`, `text-preto`, `text-dourado-texto` (dourado legível como texto em fundo claro)
 - Preço (só alta e queda): `text-sobe`, `text-cai`, `pisca-sobe`, `pisca-cai`
-- Rosa do protótipo: `bg-rosa`, `text-rosa-tinta`
+- Realce suave (cartão em destaque, veredito do simulador, fundo do Comparar, aviso de exemplo): `bg-realce` + `text-sobre-realce` (dourado bem claro `#fbf3d9` com texto escuro no claro; cinza `#1a1a1a` com texto claro no escuro). O rosa do protótipo não é usado.
 
 ## Observações sobre o Next.js 16
 

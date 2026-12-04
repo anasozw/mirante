@@ -33,9 +33,10 @@
   --fu: light-dark(#b8f0d6, #0f5a3a);
   --fd: light-dark(#ffc2d1, #6a1a30);
 
-  /* rosa do protótipo (cartão "quente", veredito, fundo do Comparar) */
-  --pk: light-dark(#ffd6e0, #3a1d26);
-  --pki: light-dark(#5a1024, #ffc2d1);
+  /* realce suave: cartão em destaque, veredito do simulador, fundo do Comparar,
+     selo "Dados de exemplo" (substitui o rosa do protótipo) */
+  --realce: light-dark(#fbf3d9, #1a1a1a);
+  --sobre-realce: light-dark(#0b0b0b, #f4f2ec);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -84,8 +85,9 @@
   --color-cai: var(--neg);
   --color-pisca-sobe: var(--fu);
   --color-pisca-cai: var(--fd);
-  --color-rosa: var(--pk);
-  --color-rosa-tinta: var(--pki);
+  /* realce suave */
+  --color-realce: var(--realce);
+  --color-sobre-realce: var(--sobre-realce);
   --font-sans: var(--fonte-schibsted), system-ui, sans-serif;
 }
 
