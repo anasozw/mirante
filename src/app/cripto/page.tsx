@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { EmConstrucao } from "@/components/ui";
+import { PainelCripto } from "@/components/cripto/PainelCripto";
 
 export const metadata: Metadata = { title: "Cripto" };
 
 export default function Cripto() {
-  return <EmConstrucao titulo="Panorama cripto" tarefa="04 (Cripto)" />;
+  return (
+    <section className="faixa">
+      <div className="miolo">
+        <PainelCripto />
+      </div>
+    </section>
+  );
 }

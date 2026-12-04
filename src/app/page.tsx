@@ -1,5 +1,11 @@
-import { EmConstrucao } from "@/components/ui";
+import { PainelPanorama } from "@/components/panorama/PainelPanorama";
 
 export default function Panorama() {
-  return <EmConstrucao titulo="O mercado agora" tarefa="04 (Panorama)" />;
+  return (
+    <section className="faixa">
+      <div className="miolo">
+        <PainelPanorama />
+      </div>
+    </section>
+  );
 }
