@@ -19,6 +19,8 @@ cp .env.example .env.local   # preencha se tiver Supabase; vazio = dados de exem
 npm run dev                  # http://localhost:3000
 ```
 
+Para abrir no celular, na mesma rede Wi-Fi, use o IP do computador (ex.: `http://192.168.15.170:3000`). O `next.config.ts` libera os IPs `192.168.*.*` em `allowedDevOrigins`; sem isso, o Next em modo dev bloqueia os scripts vindos de outra origem e a página abre sem nenhum botão funcionar. Se a sua rede usa outra faixa (ex.: `10.0.*.*`), acrescente lá. Depois de mudar o `next.config.ts`, reinicie o `npm run dev`.
+
 | Script | O que faz |
 |---|---|
 | `npm run dev` | site em modo desenvolvimento |
@@ -77,7 +79,8 @@ aoEncerrar(parar);
 | `src/lib/supabase.ts` | `supabaseNavegador()` (com Realtime) e `supabaseServidor()`, ambos só leitura |
 | `src/lib/formato.ts` | `brl`, `usd`, `num`, `pct`, `compacto`, `hora`, `dataBr`, `haQuanto` |
 | `src/dados-exemplo/` | dados do protótipo no formato das tabelas e `usarExemplo()` |
-| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho`, `Logo`; `MenuLateral` (menu fixo ≥ 900px, gaveta abaixo) |
+| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho`, `Logo`; `MenuLateral` (menu fixo ≥ 900px, recolhível para 72px; gaveta abaixo) |
+| `src/components/ui/preferencias.ts` | chaves do localStorage (tema, menu recolhido) e o script que as aplica antes da pintura |
 | `src/app/globals.css` | cores (claro/escuro), classes `pisca-sobe`/`pisca-cai`, `num`, `miolo` (container único: largura máxima + padding lateral) e `faixa` (só espaço vertical) |
 | `src/app/manifest.ts` | manifest do app (ícones de `public/marca/`) |
 | `public/marca/` | logo (claro, escuro, com fundo), ícones e favicons |

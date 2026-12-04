@@ -89,12 +89,14 @@ function Itens({ ativa, aoEscolher }: PropsItens) {
               href={a.href}
               onClick={aoEscolher}
               aria-current={atual ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-3 px-3 py-2 font-semibold no-underline ${
+              aria-label={a.rotulo}
+              className={`item-menu relative flex min-h-11 items-center gap-3 px-3 py-2 font-semibold whitespace-nowrap no-underline ${
                 atual ? "bg-marca text-sobre-marca" : "text-tinta hover:bg-realce hover:text-sobre-realce"
               }`}
             >
               <Icone>{ICONES[a.href]}</Icone>
-              {a.rotulo}
+              {/* No menu recolhido, o rótulo vira tooltip (globals.css). */}
+              <span className="rotulo-menu">{a.rotulo}</span>
             </Link>
           </li>
         );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
-import { SCRIPT_TEMA } from "@/components/ui/BotaoTema";
+import { SCRIPT_INICIAL } from "@/components/ui/preferencias";
 import { MenuLateral } from "@/components/ui/MenuLateral";
 import { usarExemplo } from "@/dados-exemplo";
 import "./globals.css";
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${fonte.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_INICIAL }} />
       </head>
       <body className="min-h-full">
         <div className="flex min-h-dvh flex-col min-[900px]:flex-row">

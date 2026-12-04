@@ -69,6 +69,58 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/*
+ * Menu lateral (desktop). Recolhido = data-menu="recolhido" no <html>:
+ * 72px, só ícones, e o rótulo de cada item vira tooltip ao passar o mouse ou focar.
+ * As regras valem só dentro de .menu-lateral (a gaveta do celular não muda).
+ */
+.menu-lateral {
+  width: 240px;
+  transition: width 0.18s ease, padding 0.18s ease;
+}
+.menu-lateral .so-recolhido {
+  display: none;
+}
+:root[data-menu="recolhido"] .menu-lateral {
+  width: 72px;
+  padding-inline: 12px;
+  overflow: visible;
+}
+:root[data-menu="recolhido"] .menu-lateral .so-expandido {
+  display: none;
+}
+:root[data-menu="recolhido"] .menu-lateral .so-recolhido {
+  display: block;
+}
+:root[data-menu="recolhido"] .menu-lateral :is(.topo-menu, .pe-menu) {
+  flex-direction: column;
+}
+:root[data-menu="recolhido"] .menu-lateral .item-menu {
+  justify-content: center;
+  padding-inline: 0;
+}
+:root[data-menu="recolhido"] .menu-lateral .rotulo-menu {
+  position: absolute;
+  left: calc(100% + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  padding: 4px 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+:root[data-menu="recolhido"] .menu-lateral :is(a, button):is(:hover, :focus-visible) > .rotulo-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* Classes do Tailwind: bg-fundo, text-tinta, border-linha, bg-marca, text-sobe... */
 @theme inline {
   --color-fundo: var(--bg);
