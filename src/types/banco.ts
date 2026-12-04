@@ -29,6 +29,9 @@ export type FonteAtivo = "brapi" | "yahoo" | "coingecko" | "bcb";
 /** Chaves conhecidas da tabela `indicadores`. */
 export type ChaveIndicador = "selic" | "medo_ganancia" | "dominancia_btc";
 
+/** Valores usados em `noticias.tema` (a coluna é texto livre; o coletor só grava estes). */
+export type TemaNoticia = "juros" | "cambio" | "commodities" | "empresas" | "cripto" | "politica";
+
 /** Tipos de provento usados em `dividendos.tipo`. */
 export type TipoProvento = "dividendo" | "jcp";
 

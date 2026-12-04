@@ -8,7 +8,7 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 
 | Pasta | Dono |
 |---|---|
-| `supabase/`, `src/types/`, `src/lib/supabase.ts`, `src/lib/formato.ts`, `src/components/ui/`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/manifest.ts`, `src/dados-exemplo/`, `public/marca/` | 00 Fundação |
+| `supabase/`, `src/types/`, `src/lib/supabase.ts`, `src/lib/formato.ts`, `src/components/ui/`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/manifest.ts`, `src/dados-exemplo/`, `public/marca/`, `public/fonts/`, `scripts/` | 00 Fundação |
 | `coletores/mercado/` | 01 Coletor de mercado |
 | `coletores/cripto/` | 02 Coletor cripto |
 | `coletores/fundamentos/`, `src/lib/teto.ts`, `src/lib/teto.test.ts` | 03 Fundamentos e fórmulas |
@@ -23,6 +23,8 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 - TypeScript estrito. Sem `any`.
 - Textos da interface em português do Brasil. Nomes de código podem ser em português (já usados no banco).
 - Números no formato brasileiro: use `src/lib/formato.ts` (`brl`, `num`, `pct`). Nunca formate na mão.
+- Número na tela (tabelas, cartões, preços): classe `.num`. Ela alinha os dígitos sem alargar a vírgula. Não use `tabular-nums` nem `font-variant-numeric` por conta própria: na Schibsted eles deixam "36 , 67".
+- Temas de notícia: `TemaNoticia` (`src/types/banco.ts`), `TEMAS_NOTICIA`, `ROTULO_TEMA` e `rotuloTema()` (`src/types/rotulos.ts`).
 - Tipos do banco vêm de `src/types/`. Não redefina tipos de tabela em outro lugar.
 - Visual: `referencia/prototipo.html` vale para **layout e comportamento** (fonte Schibsted Grotesk, blocos retangulares com borda de 2px, claro e escuro), **não para as cores**.
 - Cores da marca Bullio: preto `#0b0b0b` e dourado `#e8b931`. Todo destaque (aba ativa, botão ou chip escolhido, selos, barras, foco, bloco de resultado) é preto e dourado: use `bg-marca text-sobre-marca`, `bg-dourado text-preto`, `Selo` e `Barra` de `src/components/ui/`. O verde-esmeralda do protótipo **não** é usado como destaque.

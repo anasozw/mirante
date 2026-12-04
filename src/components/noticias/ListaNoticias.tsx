@@ -3,7 +3,7 @@ import { Selo, Variacao } from "@/components/ui";
 import { haQuanto } from "@/lib/formato";
 import type { Noticia } from "@/types";
 import { ImpactoBarras } from "./ImpactoBarras";
-import { rotuloTema } from "./temas";
+import { rotuloTema } from "@/types/rotulos";
 
 type Props = {
   noticias: readonly Noticia[];

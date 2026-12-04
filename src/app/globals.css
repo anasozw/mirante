@@ -64,6 +64,19 @@
   display: block;
 }
 
+/*
+ * Dígitos tabulares da Schibsted Grotesk (só 0–9), para a classe .num.
+ * Gerada por scripts/fonte-digitos.py; licença OFL em public/fonts/OFL.txt.
+ */
+@font-face {
+  font-family: "Bullio Digitos";
+  src: url("/fonts/bullio-digitos.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 /* Gaveta do menu (celular) aberta: a página de trás não rola. */
 html:has(dialog[open]) {
   overflow: hidden;
@@ -182,9 +195,14 @@ html:has(dialog[open]) {
 }
 
 @layer components {
-  /* número alinhado em coluna, sem quebrar */
+  /*
+   * Número alinhado em coluna, sem quebrar. Os dígitos vêm da "Bullio Digitos"
+   * (todos da mesma largura) e o resto (vírgula, ponto, %, R$) da Schibsted normal.
+   * Não use `tabular-nums` aqui: na Schibsted ele alarga a vírgula ("36 , 67").
+   */
   .num {
-    font-variant-numeric: tabular-nums;
+    font-family: "Bullio Digitos", var(--font-sans);
+    font-variant-numeric: normal;
     white-space: nowrap;
   }
   /*

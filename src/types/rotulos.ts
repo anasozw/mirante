@@ -1,4 +1,4 @@
-import type { GrupoAtivo, NivelImpacto, TipoAtivo } from "./banco";
+import type { GrupoAtivo, NivelImpacto, TemaNoticia, TipoAtivo } from "./banco";
 
 /** Títulos de cada grupo na tela (iguais ao protótipo). */
 export const ROTULO_GRUPO: Record<GrupoAtivo, string> = {
@@ -40,3 +40,32 @@ export const ROTULO_IMPACTO: Record<NivelImpacto, string> = {
   medio: "Médio",
   alto: "Alto",
 };
+
+/** Temas das notícias, na ordem dos filtros da tela. */
+export const TEMAS_NOTICIA: readonly TemaNoticia[] = [
+  "juros",
+  "cambio",
+  "commodities",
+  "empresas",
+  "cripto",
+  "politica",
+];
+
+export const ROTULO_TEMA: Record<TemaNoticia, string> = {
+  juros: "Juros",
+  cambio: "Câmbio",
+  commodities: "Commodities",
+  empresas: "Empresas",
+  cripto: "Cripto",
+  politica: "Política econômica",
+};
+
+export function eTema(x: unknown): x is TemaNoticia {
+  return typeof x === "string" && (TEMAS_NOTICIA as readonly string[]).includes(x);
+}
+
+/** Rótulo de um tema vindo do banco (texto livre): conhecido → rótulo; senão, o próprio texto. */
+export function rotuloTema(tema: string | null | undefined): string | null {
+  if (!tema) return null;
+  return eTema(tema) ? ROTULO_TEMA[tema] : tema;
+}

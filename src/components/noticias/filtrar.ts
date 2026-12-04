@@ -1,5 +1,5 @@
 import type { NivelImpacto, Noticia } from "@/types";
-import { rotuloTema } from "./temas";
+import { rotuloTema } from "@/types/rotulos";
 
 export type Filtros = {
   busca: string;

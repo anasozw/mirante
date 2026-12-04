@@ -8,7 +8,7 @@
  * Notícia sem tema e sem ativo não mexe com o mercado: `relevante = false` (o coletor descarta).
  */
 import type { Ativo, NivelImpacto } from "../../src/types/banco";
-import type { TemaNoticia } from "../../src/components/noticias/temas";
+import type { TemaNoticia } from "../../src/types/banco";
 import { palavra, semAcento, tickersB3 } from "./texto";
 
 export type AtivoClassificavel = Pick<Ativo, "id" | "nome" | "tipo">;

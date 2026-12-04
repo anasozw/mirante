@@ -31,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${fonte.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_INICIAL }} />
+        {/* Dígitos tabulares da classe .num (globals.css) */}
+        <link rel="preload" href="/fonts/bullio-digitos.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body className="min-h-full">
         <div className="flex min-h-dvh flex-col min-[900px]:flex-row">

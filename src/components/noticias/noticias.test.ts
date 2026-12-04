@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { noticiasExemplo, REFERENCIA_EXEMPLO } from "@/dados-exemplo";
 import type { Noticia } from "@/types";
 import { FILTROS_INICIAIS, filtrarNoticias } from "./filtrar";
-import { TEMAS, rotuloTema } from "./temas";
+import { TEMAS_NOTICIA as TEMAS, rotuloTema } from "@/types/rotulos";
 import { dentroDaJanela, ordenar } from "./useNoticias";
 
 const lista = noticiasExemplo();

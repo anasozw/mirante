@@ -5,7 +5,7 @@ import { Chip, Segmentado, type OpcaoSegmentado } from "@/components/ui";
 import type { NivelImpacto } from "@/types";
 import { FILTROS_INICIAIS, filtrarNoticias, type Filtros } from "./filtrar";
 import { ListaNoticias } from "./ListaNoticias";
-import { ROTULO_TEMA, TEMAS } from "./temas";
+import { ROTULO_TEMA, TEMAS_NOTICIA } from "@/types/rotulos";
 import { useNoticias } from "./useNoticias";
 
 const OPCOES_IMPACTO: readonly OpcaoSegmentado<NivelImpacto | "todos">[] = [
@@ -57,7 +57,7 @@ export function PainelNoticias() {
         <Chip ativo={filtros.tema === "todos"} onClick={() => mudar({ tema: "todos" })}>
           Todos os temas
         </Chip>
-        {TEMAS.map((t) => (
+        {TEMAS_NOTICIA.map((t) => (
           <Chip key={t} ativo={filtros.tema === t} onClick={() => mudar({ tema: t })}>
             {ROTULO_TEMA[t]}
           </Chip>

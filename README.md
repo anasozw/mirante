@@ -81,6 +81,7 @@ aoEncerrar(parar);
 | `src/dados-exemplo/` | dados do protótipo no formato das tabelas e `usarExemplo()` |
 | `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `Selo`, `Barra`, `AvisoExemplo`, `AoVivo`, `Cabecalho`, `Logo`; `MenuLateral` (menu fixo ≥ 900px, recolhível para 72px; gaveta abaixo) |
 | `src/components/ui/preferencias.ts` | chaves do localStorage (tema, menu recolhido) e o script que as aplica antes da pintura |
+| `public/fonts/` | `bullio-digitos.woff2`: os dígitos tabulares da Schibsted usados pela `.num` (gerada por `scripts/fonte-digitos.py`; licença OFL ao lado) |
 | `src/app/globals.css` | cores (claro/escuro), classes `pisca-sobe`/`pisca-cai`, `num`, `miolo` (container único: largura máxima + padding lateral) e `faixa` (só espaço vertical) |
 | `src/app/manifest.ts` | manifest do app (ícones de `public/marca/`) |
 | `public/marca/` | logo (claro, escuro, com fundo), ícones e favicons |
