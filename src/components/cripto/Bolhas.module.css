@@ -1,0 +1,66 @@
+/*
+ * Bolhas da Cripto: soltas na tela (sem caixa em volta), sombra leve e flutuação lenta.
+ * Cores só de globals.css: verde (--emk) para alta, vermelho (--neg) para queda,
+ * clareadas no centro para o texto preto ficar legível nos dois temas.
+ */
+.area {
+  position: relative;
+  height: 340px;
+}
+@container (min-width: 560px) {
+  .area {
+    height: 400px;
+  }
+}
+
+.bolha {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--preto);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.45);
+  transition:
+    left 0.6s,
+    top 0.6s,
+    width 0.6s,
+    height 0.6s,
+    font-size 0.6s;
+  animation: flutua 6s ease-in-out infinite;
+}
+.sobe {
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--emk) 30%, white),
+    color-mix(in oklab, var(--emk) 85%, white) 75%
+  );
+}
+.cai {
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--neg) 25%, white),
+    color-mix(in oklab, var(--neg) 75%, white) 75%
+  );
+}
+.variacao {
+  font-weight: 600;
+  font-size: 0.8em;
+}
+
+@keyframes flutua {
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bolha {
+    animation: none;
+    transition: none;
+  }
+}
