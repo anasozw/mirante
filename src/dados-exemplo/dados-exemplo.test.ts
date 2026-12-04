@@ -80,6 +80,23 @@ describe("dados de exemplo", () => {
     expect(btc.at(-1)?.ts).toBe(REFERENCIA_EXEMPLO.toISOString());
   });
 
+  it("notícias da mais nova para a mais antiga, com ids e urls únicos", () => {
+    const n = noticiasExemplo();
+    const datas = n.map((x) => x.publicada_em);
+    expect(datas).toEqual([...datas].sort().reverse());
+    expect(new Set(n.map((x) => x.id)).size).toBe(n.length);
+    expect(new Set(n.map((x) => x.url)).size).toBe(n.length);
+  });
+
+  it("5 notícias de cripto do protótipo, todas em criptos que existem", () => {
+    const cripto = noticiasExemplo().filter((x) => x.tema === "cripto");
+    expect(cripto).toHaveLength(5);
+    expect(cripto[0].titulo).toMatch(/^Bitcoin volta a subir/);
+    expect(cripto.map((x) => x.impacto)).toEqual(["alto", "medio", "medio", "baixo", "baixo"]);
+    const criptos = new Set(ativosExemplo.filter((a) => a.tipo === "cripto").map((a) => a.id));
+    for (const x of cripto) for (const a of x.ativos ?? []) expect(criptos.has(a)).toBe(true);
+  });
+
   it("notícias nas últimas 24 h, citando ativos que existem", () => {
     for (const n of noticiasExemplo()) {
       const idade = REFERENCIA_EXEMPLO.getTime() - new Date(n.publicada_em).getTime();

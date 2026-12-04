@@ -196,11 +196,17 @@ export const indicadoresExemplo: Indicador[] = [
 
 // [minutos atrás, título, impacto, tema, ativos]
 const NOTICIAS: [number, string, Noticia["impacto"], string, string[]][] = [
+  // Cripto: as 5 manchetes do protótipo (seção "Por que o cripto está assim")
+  [9, "Bitcoin volta a subir após dados de emprego mais fracos nos EUA (exemplo)", "alto", "cripto", ["BTC", "ETH"]],
+  [22, "XRP dispara com expectativa de aprovação de fundo negociado em bolsa (exemplo)", "medio", "cripto", ["XRP"]],
+  [41, "Solana e Avalanche caem após falha temporária em rede de outra blockchain (exemplo)", "medio", "cripto", ["SOL", "AVAX"]],
+  [75, "Grandes investidores voltam a comprar ether, mostram dados de carteiras (exemplo)", "baixo", "cripto", ["ETH"]],
+  [130, "Índice de medo e ganância segue em “medo” mesmo com alta do bitcoin (exemplo)", "baixo", "cripto", ["BTC"]],
+  // Outros temas
   [12, "Copom mantém a Selic e sinaliza cautela com a inflação (exemplo)", "alto", "juros", ["IBOV", "USDBRL", "ITUB4", "BBAS3"]],
   [35, "Petróleo cai mais de 1% com estoques maiores nos EUA (exemplo)", "medio", "commodities", ["BRENT", "WTI", "PETR4"]],
   [58, "Dólar sobe frente ao real com cenário fiscal no radar (exemplo)", "alto", "cambio", ["USDBRL", "DXY"]],
   [95, "Vale anuncia produção de minério acima do esperado no trimestre (exemplo)", "medio", "empresas", ["VALE3", "MINERIO"]],
-  [140, "Bitcoin renova máxima do mês com entrada em ETFs (exemplo)", "medio", "cripto", ["BTC", "HASH11"]],
   [210, "Fed indica que pode cortar juros no próximo ano (exemplo)", "alto", "juros", ["SPX", "IXIC", "DXY"]],
   [330, "Taesa aprova pagamento de dividendos intermediários (exemplo)", "medio", "empresas", ["TAEE11"]],
   [480, "Ouro fica estável à espera de dados de emprego (exemplo)", "baixo", "commodities", ["OURO"]],
@@ -209,7 +215,8 @@ const NOTICIAS: [number, string, Noticia["impacto"], string, string[]][] = [
 
 /** Notícias das últimas 24 h, da mais nova para a mais antiga. */
 export function noticiasExemplo(agora: Date = REFERENCIA_EXEMPLO): Noticia[] {
-  return NOTICIAS.map(([min, titulo, impacto, tema, ativos], i) => ({
+  const ordenadas = [...NOTICIAS].sort((a, b) => a[0] - b[0]);
+  return ordenadas.map(([min, titulo, impacto, tema, ativos], i) => ({
     id: i + 1,
     titulo,
     url: `https://exemplo.invalid/noticia-${i + 1}`,
