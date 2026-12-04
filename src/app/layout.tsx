@@ -37,26 +37,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <nav className="sticky top-0 z-10 border-b-2 border-linha bg-fundo">
-          <div className="miolo flex flex-wrap items-center gap-x-[18px] gap-y-1 px-[max(5vw,16px)] py-2">
+          <div className="miolo flex flex-wrap items-center gap-x-[18px] gap-y-1 py-2">
             <Link href="/" className="mr-auto flex items-center">
               {/* Uma versão por tema; o CSS (globals.css) mostra só a certa. */}
               <Image
                 src="/marca/bullio-logo-fundo-claro.svg"
                 alt="Bullio"
-                width={119}
-                height={32}
+                width={149}
+                height={40}
                 unoptimized
                 priority
-                className="logo-claro h-8 w-auto"
+                className="logo-claro h-8 w-auto min-[600px]:h-10"
               />
               <Image
                 src="/marca/bullio-logo-fundo-escuro.svg"
                 alt="Bullio"
-                width={119}
-                height={32}
+                width={149}
+                height={40}
                 unoptimized
                 priority
-                className="logo-escuro h-8 w-auto"
+                className="logo-escuro h-8 w-auto min-[600px]:h-10"
               />
             </Link>
             <Suspense fallback={<AbasSemMarcacao />}>

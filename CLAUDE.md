@@ -29,6 +29,7 @@ Cada agente só cria ou edita arquivos nas pastas da sua tarefa. Se precisar de 
 - O rosa do protótipo **não** é usado. Onde ele aparecia (cartão em destaque do Panorama, veredito do simulador, fundo do Comparar), use `bg-realce text-sobre-realce`.
 - Selos de status do Preço-teto: "Margem positiva" usa `bg-realce text-sobe` e "Sem margem" usa `bg-realce text-cai`.
 - Verde e vermelho só para alta e queda de preço: `text-sobe`, `text-cai`, `Variacao`, `pisca-sobe`/`pisca-cai`. Use as cores de `src/app/globals.css` (lista no README), nunca hexadecimais soltos.
+- Layout: toda seção é `<section className="faixa"><div className="miolo">…</div></section>`. `.miolo` é o container único (largura máxima e padding lateral, o mesmo da navegação e do rodapé); não ponha padding lateral próprio nem outra largura máxima, senão a página desalinha do logo.
 - Logo e ícones em `public/marca/`. Nome do produto na interface: "Bullio".
 - Chaves e tokens só em `.env.local` (nunca no código, nunca em commit). Liste as variáveis novas em `.env.example`.
 - Todo dado de exemplo deve estar marcado como exemplo na tela.
