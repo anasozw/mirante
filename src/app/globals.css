@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+ * Cores do protótipo (referencia/prototipo.html), claro e escuro.
+ * O tema segue o sistema; o botão "Tema" grava a escolha em localStorage
+ * e põe data-theme="light|dark" no <html>.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #04140d);
+  --ink: light-dark(#0a0a0a, #eef7f2);
+  --mut: light-dark(#4a5550, #9fb5aa);
+  --em: light-dark(#00a86b, #00c47d);
+  --emk: light-dark(#00754a, #5fe0a8);
+  --pk: light-dark(#ffd6e0, #3a1d26);
+  --pki: light-dark(#5a1024, #ffc2d1);
+  --ln: light-dark(#0a0a0a, #2b4a3c);
+  --card: light-dark(#fff, #071f15);
+  --neg: light-dark(#c0123c, #ff7a98);
+  --fu: light-dark(#b8f0d6, #0f5a3a);
+  --fd: light-dark(#ffc2d1, #6a1a30);
+  --ln-fina: light-dark(#e3e9e5, #163a2a);
+  --trilho: light-dark(#e8efe9, #123326);
+  --suave: light-dark(#f6fbf8, #061a11);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Classes do Tailwind: bg-fundo, text-tinta, border-linha, text-sobe, bg-rosa... */
+@theme inline {
+  --color-fundo: var(--bg);
+  --color-tinta: var(--ink);
+  --color-mudo: var(--mut);
+  --color-esmeralda: var(--em);
+  --color-sobe: var(--emk);
+  --color-cai: var(--neg);
+  --color-rosa: var(--pk);
+  --color-rosa-tinta: var(--pki);
+  --color-linha: var(--ln);
+  --color-linha-fina: var(--ln-fina);
+  --color-cartao: var(--card);
+  --color-trilho: var(--trilho);
+  --color-suave: var(--suave);
+  --color-pisca-sobe: var(--fu);
+  --color-pisca-cai: var(--fd);
+  /* texto escuro fixo, para cima do verde esmeralda nos dois temas */
+  --color-sobre-esmeralda: #04140d;
+  --font-sans: var(--fonte-schibsted), system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    min-width: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  h1,
+  h2 {
+    font-weight: 800;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(30px, 4vw, 46px);
+  }
+  h2 {
+    font-size: clamp(22px, 2.6vw, 28px);
+  }
+  :focus-visible {
+    outline: 3px solid var(--em);
+    outline-offset: 2px;
+  }
+  input[type="range"] {
+    accent-color: var(--em);
+  }
+}
+
+@layer components {
+  /* número alinhado em coluna, sem quebrar */
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* faixa de página e largura máxima, como .band e .wrap do protótipo */
+  .faixa {
+    padding: clamp(22px, 3.5vw, 52px) max(5vw, 16px);
+  }
+  .miolo {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+}
+
+/* Piscar ao mudar o preço: adicione .pisca-sobe ou .pisca-cai por 1 s. */
+@keyframes pisca-sobe {
+  from {
+    background: var(--fu);
+  }
+}
+@keyframes pisca-cai {
+  from {
+    background: var(--fd);
+  }
+}
+@keyframes pulso {
+  50% {
+    opacity: 0.25;
+  }
+}
+.pisca-sobe {
+  animation: pisca-sobe 1s;
+}
+.pisca-cai {
+  animation: pisca-cai 1s;
+}
+.pulso {
+  animation: pulso 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

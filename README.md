@@ -1,0 +1,91 @@
+# Mirante
+
+Site de dados de mercado e preço-teto de ações: cotações que piscam em tempo real, panorama cripto, preço-teto (Bazin e Graham), comparador e notícias que movem o mercado.
+
+Plano: [`PLANO.md`](PLANO.md) · regras para agentes: [`CLAUDE.md`](CLAUDE.md) · tarefas: [`tarefas/`](tarefas) · visual: [`referencia/prototipo.html`](referencia/prototipo.html).
+
+> Nada aqui é recomendação de investimento.
+
+## Requisitos
+
+- Node.js 22 ou mais novo (testado com 26)
+- Um projeto no [Supabase](https://supabase.com) (opcional: sem ele o site roda com dados de exemplo)
+
+## Rodar o site
+
+```bash
+npm install
+cp .env.example .env.local   # preencha se tiver Supabase; vazio = dados de exemplo
+npm run dev                  # http://localhost:3000
+```
+
+| Script | O que faz |
+|---|---|
+| `npm run dev` | site em modo desenvolvimento |
+| `npm run build` | build de produção (precisa passar antes de dizer que terminou) |
+| `npm run lint` | ESLint |
+| `npm test` | testes (Vitest) do site e dos coletores |
+
+## Banco (Supabase)
+
+1. Crie um projeto novo no Supabase.
+2. Rode `supabase/migrations/0001_inicial.sql` (SQL Editor, ou `supabase db push` com a CLI ligada ao projeto). Cria as tabelas, RLS (leitura pública, escrita só com a chave de serviço) e liga o Realtime em `cotacoes` e `noticias`.
+3. Rode `supabase/seed.sql` para cadastrar os ativos. Pode rodar de novo quando a lista mudar.
+4. Em `.env.local`, preencha `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e, para os coletores, `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Coletores
+
+Scripts em `coletores/` que buscam dados nas fontes e gravam no Supabase. Têm `package.json` próprio (para rodar num servidor separado depois).
+
+```bash
+npm --prefix coletores install
+npm run coletor:mercado        # ou: cripto, fundamentos, noticias
+npm run coletores              # todos juntos
+```
+
+Cada coletor tem a entrada em `coletores/<nome>/index.ts`. Eles leem o `.env.local` da raiz.
+
+Peças comuns em `coletores/comum/`:
+
+- `supabaseServico()`: cliente com a chave de serviço
+- `logar(origem, mensagem, extra?, nivel?)`, `logarAviso`, `logarErro`
+- `comRetry(fn, opcoes)`: tenta de novo com espera crescente; respeita Retry-After (429)
+- `buscarJson(url)` / `buscarTexto(url)`: `fetch` com tempo limite que lança `ErroHttp`
+- `emLoop(fn, ms)`: roda para sempre sem sobrepor rodadas; erro vai para o log e o loop segue
+- `aoEncerrar(...paradas)`: Ctrl+C / SIGTERM
+
+Exemplo:
+
+```ts
+import { aoEncerrar, comRetry, buscarJson, emLoop, logar, supabaseServico } from "../comum";
+
+const parar = emLoop(async () => {
+  const dados = await comRetry(() => buscarJson<Resposta>(url), { origem: "cripto" });
+  await supabaseServico().from("cotacoes").upsert(linhas);
+  logar("cripto", `${linhas.length} cotações gravadas`);
+}, 60_000, { nome: "cripto" });
+
+aoEncerrar(parar);
+```
+
+## Onde fica cada coisa
+
+| Caminho | O quê |
+|---|---|
+| `src/types/banco.ts` | tipos de cada tabela (`Ativo`, `Cotacao`, `Fundamentos`…) e o `Database` do cliente Supabase |
+| `src/types/rotulos.ts` | títulos dos grupos, cartões do Panorama, rótulos de impacto |
+| `src/lib/supabase.ts` | `supabaseNavegador()` (com Realtime) e `supabaseServidor()`, ambos só leitura |
+| `src/lib/formato.ts` | `brl`, `usd`, `num`, `pct`, `compacto`, `hora`, `dataBr`, `haQuanto` |
+| `src/dados-exemplo/` | dados do protótipo no formato das tabelas e `usarExemplo()` |
+| `src/components/ui/` | `Bloco`, `Chip`, `Segmentado`, `Variacao`, `Tabela`, `AvisoExemplo`, `AoVivo`, `Cabecalho` |
+| `src/app/globals.css` | cores (claro/escuro), classes `pisca-sobe`/`pisca-cai`, `faixa`, `miolo`, `num` |
+
+Cores no Tailwind: `bg-fundo`, `text-tinta`, `text-mudo`, `bg-esmeralda`, `text-sobe`, `text-cai`, `bg-rosa`, `text-rosa-tinta`, `border-linha`, `border-linha-fina`, `bg-cartao`, `bg-trilho`, `bg-suave`, `text-sobre-esmeralda`.
+
+## Observações sobre o Next.js 16
+
+O projeto usa **Cache Components** (`cacheComponents: true`). Na prática:
+
+- `params` e `searchParams` são Promises; quem lê precisa estar dentro de `<Suspense>` (veja `src/app/acao/[ticker]/page.tsx`).
+- Dados que mudam (Supabase, `Date.now()`) em Server Components também precisam de `<Suspense>` ou de `"use cache"`.
+- A documentação da versão instalada está em `node_modules/next/dist/docs/`.

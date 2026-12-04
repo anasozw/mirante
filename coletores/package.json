@@ -1,0 +1,24 @@
+{
+  "name": "mirante-coletores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scripts que buscam dados nas fontes e gravam no Supabase. Cada coletor tem a entrada em <pasta>/index.ts.",
+  "scripts": {
+    "mercado": "tsx mercado/index.ts",
+    "cripto": "tsx cripto/index.ts",
+    "fundamentos": "tsx fundamentos/index.ts",
+    "noticias": "tsx noticias/index.ts",
+    "todos": "concurrently --names mercado,cripto,fundamentos,noticias --prefix-colors green,yellow,blue,magenta \"npm:mercado\" \"npm:cripto\" \"npm:fundamentos\" \"npm:noticias\"",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5"
+  }
+}
