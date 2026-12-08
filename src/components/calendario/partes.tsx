@@ -44,9 +44,11 @@ export function ChipProvento({ provento, base }: { provento: Dividendo; base: Ba
       <span className="flex min-w-0 items-center gap-1">
         <LogoAtivo ativo={ativo} tamanho={14} />
         <span className="truncate font-bold">{provento.ativo_id}</span>
-        {provento.tipo === "jcp" && <span className="text-mudo">JCP</span>}
       </span>
-      <span className="num block truncate">{brl(provento.valor, casasValor(provento.valor))}</span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+        <span className="num">{brl(provento.valor, casasValor(provento.valor))}</span>
+        {provento.tipo === "jcp" && <span className="shrink-0 text-mudo">JCP</span>}
+      </span>
     </Link>
   );
 }

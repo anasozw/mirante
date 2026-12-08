@@ -5,7 +5,7 @@ Dono na rodada 2: **13**.
 ## O que existe hoje
 
 - **Tela `/calendario`** (`src/app/calendario/page.tsx` → `PaginaCalendario`, em `src/components/calendario/`):
-  - **Mês em grade** (`GradeMes.tsx`), domingo a sábado, com os dias vizinhos apagados. Cada dia mostra até 3 chips (logo + ticker + valor por ação, link para `/acao/[ticker]`); com mais, "+N outras" abre a lista do dia embaixo. Setas ‹ › e "Hoje". Em container com menos de 520px (celular) vira lista por dia (`@container`, não a janela).
+  - **Mês em grade** (`GradeMes.tsx`), domingo a sábado, com os dias vizinhos apagados. Cada dia mostra até 3 chips (logo + ticker + valor por ação, "JCP" quando for; link para `/acao/[ticker]`); com mais, "+N outras" abre a lista do dia embaixo. Setas ‹ › e "Hoje". Em container com menos de 520px (celular) vira lista por dia (`@container`, não a janela).
   - **Próximos 30 dias** (`Proximos.tsx`): data com, ticker, tipo, valor e DY do pagamento (valor ÷ `cotacoes.preco`). Ao lado da grade com container ≥ `@4xl`, embaixo no resto.
   - **Filtros**: tipo (Todos / Dividendos / JCP, vale para tudo) e "Só favoritas" (grade e próximos). Estrela em cada linha e no Resumo; favoritas em `localStorage` (`bullio-favoritas`, `favoritas.ts`, com `try/catch`).
   - **Resumo do ano** (`ResumoAno.tsx`): ação escolhida (padrão: 1ª favorita, senão 1ª ação), total por mês em `Barra` no ano (cheia) e no anterior (apagada), totais e variação.
@@ -26,4 +26,3 @@ Lê `dividendos` **por intervalo** (grade visível, hoje → +30 dias, e 2 anos 
 ## Armadilhas conhecidas
 
 - No plano grátis da brapi, só 4 ações (PETR4, VALE3, ITUB4, MGLU3) atualizam proventos; as outras ficam com o que foi gravado até 08/12/2026.
-- Nenhuma ação tem `logo_url` no banco hoje: os chips mostram as iniciais.
