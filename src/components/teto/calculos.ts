@@ -16,6 +16,11 @@ export const RENDIMENTO_PADRAO = 6;
 export type LinhaAcao = {
   ticker: string;
   nome: string;
+  logo_url: string | null;
+  /** Adicionada pelo botão "Nova ação". */
+  adicionada: boolean;
+  /** Ainda sem linha em `fundamentos` (ação nova, antes do coletor rodar). */
+  semFundamentos: boolean;
   casas: number;
   cotacao: number | null;
   varDia: number | null;
@@ -31,6 +36,16 @@ export type LinhaAcao = {
   margem: number | null;
   dy: number | null;
   pvp: number | null;
+  /** Cotação ÷ LPA (negativo quando há prejuízo). */
+  pl: number | null;
+  /** Em %, como no banco. */
+  roe: number | null;
+  /** Em %, como no banco. */
+  payout: number | null;
+  /** R$ negociados por dia, média de 2 meses. */
+  liquidez2m: number | null;
+  /** Nota de Resiliência a crises, 0–100 (tarefa 10). */
+  resiliencia: number | null;
   status: string;
 };
 
@@ -65,6 +80,9 @@ export function montarLinha(ativo: Ativo, cot: Cotacao | undefined, f: Fundament
   return {
     ticker: ativo.id,
     nome: ativo.nome,
+    logo_url: ativo.logo_url ?? null,
+    adicionada: ativo.adicionado_por_usuario ?? false,
+    semFundamentos: f === undefined,
     casas: ativo.casas,
     cotacao,
     varDia: fin(cot?.var_dia),
@@ -80,6 +98,12 @@ export function montarLinha(ativo: Ativo, cot: Cotacao | undefined, f: Fundament
     margem: m,
     dy: dpa === null || cotacao === null ? null : fin(dy(dpa, cotacao)),
     pvp: vpa === null || cotacao === null ? null : fin(pvp(cotacao, vpa)),
+    // P/L é só uma divisão (não há fórmula em teto.ts): LPA zero não tem P/L
+    pl: lpa === null || lpa === 0 || cotacao === null ? null : fin(cotacao / lpa),
+    roe: fin(f?.roe),
+    payout: fin(f?.payout),
+    liquidez2m: fin(f?.liquidez_media_2m),
+    resiliencia: fin(f?.resiliencia),
     status: status(m),
   };
 }

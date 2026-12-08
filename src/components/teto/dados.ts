@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   ativosExemplo,
   cotacoesExemplo,
@@ -58,6 +58,8 @@ export type DadosAcoes = {
   estado: Estado;
   exemplo: boolean;
   piscas: ReadonlyMap<string, Pisca>;
+  /** Põe na lista uma ação que acabou de ser criada (botão "Nova ação"), sem recarregar. */
+  acrescentar: (ativo: Ativo, cotacao: Cotacao | null) => void;
 };
 
 /** Todas as ações com teto, margem, DY etc., ao vivo. */
@@ -117,7 +119,16 @@ export function useAcoes(): DadosAcoes {
     [base],
   );
 
-  return { linhas, estado, exemplo, piscas };
+  const acrescentar = useCallback((ativo: Ativo, cotacao: Cotacao | null) => {
+    setBase((b) => {
+      if (!b || b.ativos.some((a) => a.id === ativo.id)) return b;
+      const cotacoes = new Map(b.cotacoes);
+      if (cotacao) cotacoes.set(ativo.id, cotacao);
+      return { ...b, ativos: [...b.ativos, ativo], cotacoes };
+    });
+  }, []);
+
+  return { linhas, estado, exemplo, piscas, acrescentar };
 }
 
 type Resultado<T> = { dados: T; estado: Estado };
