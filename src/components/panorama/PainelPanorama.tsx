@@ -1,10 +1,12 @@
 "use client";
 
+import { useId, useState } from "react";
 import { Bloco } from "@/components/ui";
 import { useCotacoes, type CotacaoViva, type FiltroCotacoes } from "@/hooks/useCotacoes";
 import { CARTOES_PANORAMA, GRUPOS_PANORAMA, ROTULO_GRUPO } from "@/types/rotulos";
 import { Atualizado } from "./Atualizado";
 import { CartoesTopo } from "./CartoesTopo";
+import { PainelGrafico } from "./PainelGrafico";
 import { TabelaGrupo } from "./TabelaGrupo";
 import { useHistorico } from "./useHistorico";
 
@@ -14,6 +16,9 @@ const FILTRO: FiltroCotacoes = { grupos: GRUPOS_PANORAMA, ids: CARTOES_PANORAMA 
 export function PainelPanorama() {
   const { itens, porId, atualizadoEm, exemplo, carregando, erro } = useCotacoes(FILTRO);
   const historico = useHistorico(CARTOES_PANORAMA);
+  const [escolhido, setEscolhido] = useState<string | null>(null);
+  const idPainel = `${useId()}-grafico`;
+  const ativoEscolhido = escolhido ? porId.get(escolhido)?.ativo : undefined;
 
   const cartoes = CARTOES_PANORAMA.map((id) => porId.get(id)).filter((c): c is CotacaoViva => c !== undefined);
   const grupos = GRUPOS_PANORAMA.map((g) => ({
@@ -40,7 +45,16 @@ export function PainelPanorama() {
         </Bloco>
       ) : (
         <>
-          <CartoesTopo itens={cartoes} historico={historico} />
+          <CartoesTopo
+            itens={cartoes}
+            historico={historico}
+            escolhido={escolhido}
+            aoEscolher={(id) => setEscolhido((atual) => (atual === id ? null : id))}
+            idPainel={idPainel}
+          />
+          {ativoEscolhido && (
+            <PainelGrafico ativo={ativoEscolhido} id={idPainel} aoFechar={() => setEscolhido(null)} />
+          )}
           <div className="@container mt-4">
             <div className="grid grid-cols-1 gap-3.5 @min-[560px]:grid-cols-2 @min-[880px]:grid-cols-3">
               {grupos.map(({ grupo, itens: linhas }) => (

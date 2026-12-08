@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
-import { AvisoExemplo, Barra, Bloco, Cabecalho, Chip, Selo } from "@/components/ui";
-import { brl, num } from "@/lib/formato";
+import { AvisoExemplo, Barra, Bloco, Cabecalho, Chip, LogoAtivo, Selo } from "@/components/ui";
+import { brl, compacto, num, pct } from "@/lib/formato";
 import { notaDe, type LinhaAcao, type Nota } from "./calculos";
 import { useAcoes } from "./dados";
 import { Situacao } from "./PaginaTeto";
@@ -80,6 +80,7 @@ function Cartao({ acao, nota, melhor }: { acao: LinhaAcao; nota: Nota | null; me
     <li className="border-e-2 border-b-2 border-linha p-4">
       <h3 className="m-0 flex items-baseline justify-between gap-2 text-xl font-extrabold">
         <span className="flex flex-wrap items-center gap-1.5">
+          <LogoAtivo ativo={{ id: acao.ticker, nome: acao.nome, logo_url: acao.logo_url }} tamanho={28} />
           <Link href={`/acao/${acao.ticker}`} className="no-underline hover:underline">
             {acao.ticker}
           </Link>
@@ -105,7 +106,23 @@ function Cartao({ acao, nota, melhor }: { acao: LinhaAcao; nota: Nota | null; me
       ) : (
         <p className="mt-3 mb-0 text-[13px] text-mudo">Sem dados suficientes para a nota.</p>
       )}
+      <dl className="mt-4 mb-0 grid grid-cols-[1fr_auto] gap-x-3 border-t border-linha-fina pt-2 text-sm">
+        <Linha rotulo="P/L" valor={num(acao.pl, 1)} />
+        <Linha rotulo="ROE" valor={pct(acao.roe, 1, { sinal: false })} />
+        <Linha rotulo="Payout" valor={pct(acao.payout, 0, { sinal: false })} />
+        <Linha rotulo="Liquidez média 2m" valor={acao.liquidez2m === null ? brl(null) : `R$ ${compacto(acao.liquidez2m)}`} />
+        <Linha rotulo="Resiliência a crises" valor={num(acao.resiliencia, 0)} />
+      </dl>
     </li>
+  );
+}
+
+function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <>
+      <dt className="py-0.5">{rotulo}</dt>
+      <dd className="num m-0 py-0.5 text-right font-semibold">{valor}</dd>
+    </>
   );
 }
 

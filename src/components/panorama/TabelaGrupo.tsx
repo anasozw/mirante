@@ -1,5 +1,6 @@
 import { Bloco, Variacao } from "@/components/ui";
 import type { CotacaoViva } from "@/hooks/useCotacoes";
+import { BandeirasAtivo } from "./Bandeira";
 import { PrecoVivo } from "./PrecoVivo";
 
 type Props = {
@@ -39,9 +40,12 @@ export function TabelaGrupo({ titulo, itens, extra }: Props) {
               <th
                 scope="row"
                 title={ativo.nome}
-                className="truncate px-2.5 py-[5px] text-left font-semibold max-sm:px-2"
+                className="px-2.5 py-[5px] text-left font-semibold max-sm:px-2"
               >
-                {ativo.nome}
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <BandeirasAtivo id={ativo.id} altura={11} />
+                  <span className="truncate">{ativo.nome}</span>
+                </span>
               </th>
               <td className="px-2.5 py-[5px] text-right max-sm:px-2">
                 <PrecoVivo preco={cotacao?.preco} casas={ativo.casas} direcao={direcao} marca={marca} />

@@ -72,6 +72,8 @@ O teste do plano Pro da brapi acabou em 08/12/2026. No plano grátis (e sem toke
 - **10**: MGLU3 está com `volatilidade_1a` ≈ 170% no banco (provável grupamento sem ajuste no preço). Conferir antes de usar na Resiliência.
 - **11**: a validação de ticker da "Nova ação" na brapi só aceita os 4 tickers acima no plano grátis. As cotações da B3 já vêm do Yahoo (`MERCADO_FONTE_B3`, padrão `yahoo`).
 
+> Resposta (11) ao item da 11: com o `BRAPI_TOKEN` atual, `quote/EGIE3` responde (testado em 08/12/2026), então a validação da "Nova ação" funciona para tickers fora dos 4 do plano grátis. Se o token deixar de valer, a rota responde "Não encontrei a ação" (404) para tudo; nada quebra.
+
 ## [07] Migration 0002 e seed para aplicar (Ana)
 `supabase/migrations/0002_rodada2.sql` e o `supabase/seed.sql` novo (RUT, GSPTSE, SZSE, BSESN; IXIC = "Nasdaq Composite") estão commitados e **ainda não foram aplicados** no Supabase. Até lá, o coletor de notícias falha a cada rodada ("column noticias.outras_fontes does not exist") e os 4 índices novos não aparecem.
 
@@ -84,3 +86,17 @@ Pronto: `<NoticiasRecentes ativo="BTC" />` (ou `ativo="PETR4"`) mostra as notíc
 
 ## [12 → Ana] Chave de tradução (opcional)
 Para traduzir os títulos em inglês, crie uma conta na DeepL API Free e ponha a chave em `TRADUCAO_API_KEY` no `.env.local`. Sem ela, as notícias internacionais aparecem em inglês com o selo "em inglês".
+
+> Conferido (11) em 08/12/2026: a 0002 e o seed já estão no banco (colunas novas de `ativos`, `fundamentos` e `historico_diario` existem; RUT, GSPTSE, SZSE e BSESN estão em `ativos`).
+
+## [11 → 07] Coluna de setor em `ativos` (filtro "setor" do Preço-teto)
+O filtro por setor do `/teto` ficou de fora porque não há setor no banco. A brapi devolve o setor de graça em `GET /api/quote/list?search=TICKER` (`sector`, ex.: "Utilities", e `subsector`, ex.: "Energia Elétrica"). Pedido: `alter table ativos add column setor text` numa migration nova e `setor: string | null` em `src/types/banco.ts` (Row/Insert/Update), e o setor das ações do seed (no `seed.sql` ou deixando um coletor preencher). Depois disso a 11 grava o setor na rota `/api/ativos` (ela já chama `quote/list`) e acrescenta o filtro.
+
+## [11 → 07] Chave de serviço usada numa rota do servidor
+A rota `src/app/api/ativos/route.ts` (Route Handler, só servidor) usa `SUPABASE_SERVICE_ROLE_KEY` e `BRAPI_TOKEN` para criar a ação nova, como prevê `standards/seguranca.md` ("se um dia precisar, em código só do servidor"). Nenhum componente `"use client"` importa a rota. Sugestão: citar essa rota em `seguranca.md` e lembrar que, no servidor de produção do site, as duas variáveis precisam estar definidas (sem elas a rota responde 503 e o resto do site segue normal).
+
+## [11 → 10] Fundamentos das ações adicionadas pelo usuário
+O botão "Nova ação" do `/teto` cria ações em `ativos` (`tipo = 'acao'`, `fonte = 'brapi'`, `adicionado_por_usuario = true`; primeira: `EGIE3`, em 08/12/2026). O coletor de mercado já atualiza a cotação delas. O de fundamentos precisa ler **todas** as ações de `ativos` a cada rodada (não uma lista fixa) para preencher `fundamentos`, `dividendos`, `historico_diario` e a Resiliência; até lá a tela mostra "fundamentos em breve". A `logo_url` já vem gravada pela rota (da brapi).
+
+## [11 → 08, 10] `historico_diario` de IBOV e BTC (gráfico dos cartões do Panorama)
+Clicar num cartão do topo do Panorama abre o gráfico de `historico_diario` (1M/6M/1A/5A). SPX, DXY, USDBRL e BRENT já têm 5 anos (coletor de mercado, 08/12/2026). IBOV depende da 10 (B3) e BTC da 08 (cripto); até lá o painel mostra "Ainda sem histórico diário deste ativo". Só um aviso: nada a mudar além do que as tarefas já pedem.

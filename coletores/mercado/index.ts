@@ -1,12 +1,13 @@
 /**
  * Coletor de mercado: índices, moedas, commodities, ETFs e ações → `cotacoes` e `historico`;
- * Selic → `indicadores`. Rode com `npm run coletor:mercado`.
+ * Selic → `indicadores`; fechamentos diários do Yahoo → `historico_diario` (e `var_30d`, `var_1a`). Rode com `npm run coletor:mercado`.
  */
 import { aoEncerrar, emLoop, exigirVariavel, logar, supabaseServico, variavelNumero } from "../comum";
 import { bancoMercado } from "./banco";
 import { buscarBcb, buscarSelic } from "./bcb";
 import { buscarBrapi } from "./brapi";
 import { ColetorMercado } from "./coletor";
+import { buscarSerieYahoo, rodadaDiario } from "./diario";
 import { buscarYahoo } from "./yahoo";
 
 const MINUTO = 60_000;
@@ -67,4 +68,20 @@ const pararSelic = emLoop(
   { nome: "mercado/selic" },
 );
 
-aoEncerrar(pararCotacoes, pararLimpeza, pararSelic);
+// historico_diario dos ativos do Yahoo: na largada (5 anos para quem não tem nada)
+// e a cada 6 h (regrava o dia de hoje e pega o fechamento de ontem).
+const pararDiario = emLoop(
+  async () => {
+    await rodadaDiario({
+      carregarIds: banco.carregarIdsYahoo,
+      ultimaData: banco.ultimaDataDiario,
+      buscarSerie: buscarSerieYahoo,
+      gravarPontos: banco.gravarDiario,
+      gravarVariacoes: banco.gravarVariacoes,
+    });
+  },
+  6 * HORA,
+  { nome: "mercado/diario" },
+);
+
+aoEncerrar(pararCotacoes, pararLimpeza, pararSelic, pararDiario);

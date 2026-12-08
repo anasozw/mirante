@@ -2,12 +2,14 @@
 
 import { AvisoExemplo, Bloco, Cabecalho } from "@/components/ui";
 import { useAcoes } from "./dados";
+import { contagem } from "./opcoesTabela";
 import { Simulador } from "./Simulador";
 import { TabelaTeto } from "./TabelaTeto";
 
 /** Conteúdo de /teto: simulador e tabela de todas as ações. */
 export function PaginaTeto() {
-  const { linhas, estado, exemplo, piscas } = useAcoes();
+  const { linhas, estado, exemplo, piscas, acrescentar } = useAcoes();
+  const n = contagem(linhas);
   return (
     <>
       <Cabecalho titulo="Preço-teto das ações">
@@ -16,8 +18,12 @@ export function PaginaTeto() {
       <Situacao estado={estado} vazia={linhas.length === 0} />
       {linhas.length > 0 && (
         <>
+          <p className="mt-0 mb-4 font-semibold">
+            <span className="num">{n.total}</span> ações monitoradas · <span className="num">{n.com}</span> com margem ·{" "}
+            <span className="num">{n.sem}</span> sem margem
+          </p>
           <Simulador linhas={linhas} />
-          <TabelaTeto linhas={linhas} piscas={piscas} />
+          <TabelaTeto linhas={linhas} piscas={piscas} exemplo={exemplo} aoCriar={acrescentar} />
         </>
       )}
     </>
