@@ -75,3 +75,6 @@ O teste do plano Pro da brapi acabou em 08/12/2026. No plano grátis (e sem toke
 ## [07] Migration 0002 e seed para aplicar (Ana)
 `supabase/migrations/0002_rodada2.sql` e o `supabase/seed.sql` novo (RUT, GSPTSE, SZSE, BSESN; IXIC = "Nasdaq Composite") estão commitados e **ainda não foram aplicados** no Supabase. Até lá, o coletor de notícias falha a cada rodada ("column noticias.outras_fontes does not exist") e os 4 índices novos não aparecem.
 
+
+## [09 → 07] Indicadores novos nos dados de exemplo
+`indicadoresExemplo` (`src/dados-exemplo/valores.ts`) só tem `selic`, `medo_ganancia` e `dominancia_btc`. A tela `/cripto` lê também `valor_mercado_total`, `var_valor_mercado_total`, `dominancia_eth`, `volume_total_24h`, `btc_taxa_satvb` e `btc_halving_dias` (que a 08 grava). Sem eles, a 09 estima a faixa do topo a partir das cotações e usa `REDE_EXEMPLO` (4 sat/vB, 498 dias) em `src/components/cripto/PainelCripto.tsx`. Quando entrarem no exemplo, dá para apagar `REDE_EXEMPLO`. Também vale pôr esses nomes em `ChaveIndicador` (`src/types/banco.ts`).
