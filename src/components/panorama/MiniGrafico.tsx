@@ -7,7 +7,8 @@ type Props = {
 
 /** Mini gráfico de linha (só desenho, sem eixos), como nos cartões do protótipo. */
 export function MiniGrafico({ pontos, sobe, className = "" }: Props) {
-  if (pontos.length < 2) return <div className={className} aria-hidden="true" />;
+  // <span> (e não <div>): o cartão do Panorama é um <button>, que só aceita conteúdo em linha
+  if (pontos.length < 2) return <span className={`block ${className}`} aria-hidden="true" />;
   let min = Infinity;
   let max = -Infinity;
   for (const p of pontos) {
@@ -20,7 +21,7 @@ export function MiniGrafico({ pontos, sobe, className = "" }: Props) {
     .map((p, i) => `${((i / ultimo) * 100).toFixed(2)},${(33 - ((p - min) / faixa) * 30).toFixed(2)}`)
     .join(" ");
   return (
-    <div className={className} aria-hidden="true">
+    <span className={`block ${className}`} aria-hidden="true">
       <svg viewBox="0 0 100 36" preserveAspectRatio="none" className={`block size-full ${sobe ? "text-sobe" : "text-cai"}`}>
         <polyline
           points={linha}
@@ -31,6 +32,6 @@ export function MiniGrafico({ pontos, sobe, className = "" }: Props) {
           strokeLinejoin="round"
         />
       </svg>
-    </div>
+    </span>
   );
 }
