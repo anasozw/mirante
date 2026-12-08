@@ -1,5 +1,6 @@
 /**
- * Coletor de notícias: a cada 15 min lê os feeds RSS de `fontes.ts` e grava em `noticias`.
+ * Coletor de notícias: a cada 15 min lê os feeds RSS de `fontes.ts` (brasileiros e internacionais),
+ * traduz os títulos em inglês se houver `TRADUCAO_API_KEY` e grava em `noticias`.
  *
  *   npm run coletor:noticias            (roda para sempre)
  *   npm run coletor:noticias -- --uma   (uma rodada só e sai)
@@ -7,23 +8,26 @@
  */
 import { aoEncerrar, emLoop, logar, supabaseServico } from "../comum";
 import { ativosDoSeed } from "./ativos-padrao";
-import { coletar, lerFeeds, prepararCandidatas } from "./coletar";
+import { coletar, lerEPreparar } from "./coletar";
 import { agrupar } from "./agrupar";
 
 const INTERVALO_MS = 15 * 60 * 1000;
 const args = process.argv.slice(2);
 
 if (args.includes("--seco")) {
-  const itens = await lerFeeds();
-  const { candidatas, foraDaJanela, irrelevantes } = prepararCandidatas(itens, ativosDoSeed());
+  const { itens, candidatas, foraDaJanela, irrelevantes, traduzidas, emIngles } = await lerEPreparar(ativosDoSeed());
   const { inserir, repetidas } = agrupar(candidatas, []);
   for (const n of inserir) {
-    console.log(`[${n.impacto}] ${n.tema ?? "-"} · ${n.fonte} · ${n.titulo} · ${(n.ativos ?? []).join(",")}`);
+    const original = n.titulo_original ? ` [${n.titulo_original}]` : n.idioma === "en" ? " [em inglês]" : "";
+    console.log(
+      `[${n.impacto}] ${n.tema ?? "-"} · ${(n.regiao ?? []).join("+")} · ${n.fonte} · ${n.titulo}${original} · ` +
+        `${(n.ativos ?? []).join(",")}${n.outras_fontes.length ? ` · +${n.outras_fontes.map((o) => o.fonte).join(",")}` : ""}`,
+    );
   }
   logar(
     "noticias",
-    `seco: ${itens.length} itens · ${inserir.length} notícias · ${repetidas} repetidas · ` +
-      `${irrelevantes} fora do mercado · ${foraDaJanela} fora das 24 h`,
+    `seco: ${itens.length} itens (${emIngles} em inglês, ${traduzidas} traduzidos) · ${inserir.length} notícias · ` +
+      `${repetidas} repetidas · ${irrelevantes} fora do mercado · ${foraDaJanela} fora das 24 h`,
   );
 } else if (args.includes("--uma")) {
   await coletar(supabaseServico());

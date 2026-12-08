@@ -111,3 +111,27 @@ describe("classificar · relevância", () => {
     expect(c("Reforma tributária avança no Senado").relevante).toBe(true);
   });
 });
+
+describe("classificar · banco central (rodada 2)", () => {
+  // títulos reais (g1, Folha, InfoMoney, 2025–2026)
+  it("alto só com juros, câmbio ou inflação", () => {
+    expect(c("Sob 'efeito Trabuco', BC deve encerrar 2026 com Selic parada em 13,75% ao ano").impacto).toBe("alto");
+    expect(c("BC faz leilão de dólar à vista para conter alta da moeda").impacto).toBe("alto");
+    expect(c("Galípolo diz que BC vai perseguir a meta de inflação").impacto).toBe("alto");
+  });
+  it("sem esse assunto é médio", () => {
+    expect(c("BC decreta liquidação extrajudicial do Banco Master").impacto).toBe("medio");
+    expect(c("BC liquida fintech por falhas em controles").impacto).toBe("medio");
+    expect(
+      c("Seria 'importante' aproveitar a disposição do Congresso para avançar nas indicações ao BC, diz Durigan").impacto,
+    ).toBe("medio");
+  });
+});
+
+describe("classificar · manchetes em inglês", () => {
+  it("entende os assuntos principais", () => {
+    expect(c("Fed survey: After a December hike, inflation worries point to another one by spring").tema).toBe("juros");
+    expect(c("Chevron CEO Says Oil Market ‘Remains Very Fragile’").tema).toBe("commodities");
+    expect(c("Elon Musk’s new gadget review").relevante).toBe(false);
+  });
+});

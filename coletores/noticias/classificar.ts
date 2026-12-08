@@ -2,8 +2,10 @@
  * Classificação das notícias por regras simples (sem IA):
  * - ativos: tickers e nomes de empresas (da tabela `ativos`) e palavras-chave ("Fed", "dólar"...);
  * - tema: juros, câmbio, commodities, empresas, cripto, política econômica;
- * - impacto: alto (juros, inflação, banco central ou várias empresas grandes),
- *   médio (cita um ativo), baixo (o resto).
+ * - impacto: alto (juros, inflação, banco central falando de juros/câmbio/inflação, ou várias
+ *   empresas grandes), médio (cita um ativo), baixo (o resto).
+ *
+ * As regras entendem português e inglês (manchetes internacionais sem tradução).
  *
  * Notícia sem tema e sem ativo não mexe com o mercado: `relevante = false` (o coletor descarta).
  */
@@ -15,6 +17,8 @@ export type AtivoClassificavel = Pick<Ativo, "id" | "nome" | "tipo">;
 
 export type Classificacao = {
   ativos: string[];
+  /** Ativos citados pelo nome ou ticker (sem os puxados por palavra-chave): usados na região. */
+  citados: string[];
   tema: TemaNoticia | null;
   impacto: NivelImpacto;
   relevante: boolean;
@@ -113,14 +117,29 @@ type Regra = {
   temas?: Partial<Record<TemaNoticia, number>>;
   /** Assunto que derruba ou levanta o mercado inteiro (juros, inflação, banco central). */
   macro?: boolean;
+  /** A regra só vale se o texto também tiver isto. */
+  exige?: RegExp;
+  /** A regra não vale se o texto tiver isto. */
+  exceto?: RegExp;
 };
+
+/**
+ * Banco central só é impacto alto quando o assunto é juros, câmbio ou inflação
+ * ("BC mantém Selic", "BC faz leilão de dólar"). "BC decreta liquidação de banco" é médio.
+ */
+export const CONTEXTO_MONETARIO =
+  /\bjuros?\b|\bSelic\b|\bCopom\b|\binflac|\bIPCA\b|\bmeta\b|\bpolitica monetaria\b|\btaxa basica\b|\bcambio\b|\bcambial\b|\bdolar\b|\bswaps?\b|\bleiloes? de (dolar|linha|swap)|\bintervenc|\breservas internacionais\b|\baperto monetario\b|\bafrouxamento\b|\binterest rates?\b|\brates?\b|\binflation\b|\bcurrency\b/i;
+
+/** "Banco Central", "BC", "Bacen", "Galípolo" (sem acento) — não o europeu nem o do Japão, que têm regra própria. */
+const BANCO_CENTRAL = /\b[Bb]anco [Cc]entral\b(?! ([Ee]urope[ui]|do Japao|da China|dos EUA|[Aa]mericano))|\bBacen\b|\bGalipolo\b|\bBC\b/;
 
 const REGRAS: Regra[] = [
   // Juros e bancos centrais
   { re: /\bCopom\b/i, ativos: ["IBOV", "USDBRL"], temas: { juros: 3 }, macro: true },
   { re: /\bSelic\b/i, ativos: ["IBOV", "USDBRL"], temas: { juros: 3 }, macro: true },
-  { re: /\bbanco central\b|\bBacen\b|\bGalipolo\b/i, ativos: ["IBOV", "USDBRL"], temas: { juros: 2 }, macro: true },
-  { re: /\bBC\b/, ativos: ["IBOV", "USDBRL"], temas: { juros: 2 }, macro: true },
+  // Banco Central do Brasil: alto só com juros, câmbio ou inflação; senão (liquidação, fintech, Pix) é médio
+  { re: BANCO_CENTRAL, exige: CONTEXTO_MONETARIO, ativos: ["IBOV", "USDBRL"], temas: { juros: 2 }, macro: true },
+  { re: BANCO_CENTRAL, exceto: CONTEXTO_MONETARIO, ativos: ["IBOV"], temas: { politica: 1 } },
   { re: /\bFed\b|\bFederal Reserve\b|\bPowell\b|\bFomc\b/i, ativos: ["SPX", "IXIC", "DXY"], temas: { juros: 3 }, macro: true },
   { re: /\bBCE\b|\bBanco Central Europeu\b|\bLagarde\b/i, ativos: ["EURUSD", "EURBRL"], temas: { juros: 3 }, macro: true },
   { re: /\bBanco do Japao\b|\bBoJ\b/, ativos: ["USDJPY", "N225"], temas: { juros: 3 }, macro: true },
@@ -172,6 +191,26 @@ const REGRAS: Regra[] = [
     re: /\bimpostos?\b|\btributar|\bImposto de Renda\b|\bIOF\b|\btarifas?\b|\btarifaco\b|\bacordo comercial\b|\bMercosul\b|\bguerra comercial\b|\bPIB\b|\brecessao\b|\bdesemprego\b|\bTesouro\b/i,
     temas: { politica: 2 },
   },
+
+  // Manchetes em inglês (feeds internacionais sem tradução)
+  { re: /\binterest rates?\b|\brate (cut|hike)s?\b|\b(cut|cuts|cutting|hike|hikes|raise|raises|hold|holds) rates\b|\bmonetary policy\b/i, temas: { juros: 3 }, macro: true },
+  { re: /\bECB\b|\bBank of England\b|\bBoE\b/, ativos: ["EURUSD", "FTSE"], temas: { juros: 3 }, macro: true },
+  { re: /\bBank of Japan\b/i, ativos: ["USDJPY", "N225"], temas: { juros: 3 }, macro: true },
+  { re: /\bcentral banks?\b/i, exige: CONTEXTO_MONETARIO, temas: { juros: 2 }, macro: true },
+  { re: /\binflation\b|\bconsumer prices\b/i, temas: { juros: 2 }, macro: true },
+  { re: /\b(bond|Treasury) yields?\b|\byields\b/i, ativos: ["DXY"], temas: { juros: 2 } },
+  { re: /\bjobs report\b|\bnonfarm\b|\bjobless claims\b|\bunemployment\b/i, ativos: ["SPX", "DXY"], temas: { juros: 1 } },
+  { re: /\bdollar\b|\bgreenback\b/i, ativos: ["DXY"], temas: { cambio: 3 } },
+  { re: /\byen\b|\byuan\b|\bcurrenc(y|ies)\b|\bforex\b|\bsterling\b/i, temas: { cambio: 2 } },
+  { re: /\boil\b|\bcrude\b|\bOPEC\b/i, ativos: ["BRENT", "WTI"], temas: { commodities: 3 } },
+  { re: /\bgold\b(?!man)/i, ativos: ["OURO"], temas: { commodities: 2 } },
+  { re: /\biron ore\b/i, ativos: ["MINERIO", "VALE3"], temas: { commodities: 3 } },
+  { re: /\bsilver\b|\bcopper\b|\bsoybeans?\b|\bnatural gas\b|\bwheat\b|\bcorn\b/i, temas: { commodities: 2 } },
+  { re: /\bstocks?\b|\bequities\b|\bstock market\b|\bS&P 500\b|\bDow\b/i, ativos: ["SPX"], temas: { empresas: 1 } },
+  { re: /\bearnings\b|\bprofits?\b|\brevenue\b|\bbuybacks?\b|\bmerger\b|\bacquisition\b|\bshareholders?\b/i, temas: { empresas: 2 } },
+  { re: /\bcrypto(?!graph)|\bstablecoins?\b|\btokeniz/i, ativos: ["BTC"], temas: { cripto: 3 } },
+  { re: /\btariffs?\b|\btrade (war|deal|talks)\b|\bGDP\b|\brecession\b|\bbudget\b|\bdeficit\b|\bdebt ceiling\b|\bshutdown\b|\btax(es)?\b/i, temas: { politica: 2 } },
+  { re: /\bBrazil(ian)?\b/i, ativos: ["IBOV", "USDBRL"] },
 ];
 
 /** Ordem de desempate dos temas. */
@@ -238,6 +277,8 @@ export function classificar(
   // 3. Palavras-chave
   for (const r of REGRAS) {
     if (!r.re.test(texto)) continue;
+    if (r.exige && !r.exige.test(texto)) continue;
+    if (r.exceto && r.exceto.test(texto)) continue;
     if (r.ativos) ligados.push(...r.ativos);
     for (const [t, n] of Object.entries(r.temas ?? {}) as [TemaNoticia, number][]) somar(t, n);
     if (r.macro) macro = true;
@@ -264,5 +305,5 @@ export function classificar(
   if (macro || acoes >= 2) impacto = "alto";
   else if (ids.length > 0) impacto = "medio";
 
-  return { ativos: ids, tema, impacto, relevante: tema !== null || ids.length > 0 };
+  return { ativos: ids, citados: nomeados, tema, impacto, relevante: tema !== null || ids.length > 0 };
 }
