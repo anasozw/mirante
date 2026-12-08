@@ -1,0 +1,102 @@
+{
+    "chart": {
+        "result": [
+            {
+                "meta": {
+                    "currency": "USD",
+                    "symbol": "^GSPC",
+                    "exchangeName": "SNP",
+                    "fullExchangeName": "SNP",
+                    "instrumentType": "INDEX",
+                    "firstTradeDate": -1325583000,
+                    "regularMarketTime": 1796401050,
+                    "hasPrePostMarketData": false,
+                    "gmtoffset": -18000,
+                    "timezone": "EST",
+                    "exchangeTimezoneName": "America/New_York",
+                    "regularMarketPrice": 7320.23,
+                    "regularMarketChangePercent": -1.158,
+                    "fulldayPrice": 7320.23,
+                    "fulldayChange": -85.75,
+                    "fulldayChangePercent": -1.158,
+                    "fiftyTwoWeekHigh": 7844.52,
+                    "fiftyTwoWeekLow": 6316.91,
+                    "regularMarketDayHigh": 7372.14,
+                    "regularMarketDayLow": 7302.13,
+                    "regularMarketVolume": 966365499,
+                    "longName": "S&P 500",
+                    "shortName": "S&P 500",
+                    "chartPreviousClose": 7405.98,
+                    "priceHint": 2,
+                    "currentTradingPeriod": {
+                        "pre": {
+                            "timezone": "EST",
+                            "start": 1796374800,
+                            "end": 1796394600,
+                            "gmtoffset": -18000
+                        },
+                        "regular": {
+                            "timezone": "EST",
+                            "start": 1796394600,
+                            "end": 1796418000,
+                            "gmtoffset": -18000
+                        },
+                        "post": {
+                            "timezone": "EST",
+                            "start": 1796418000,
+                            "end": 1796432400,
+                            "gmtoffset": -18000
+                        }
+                    },
+                    "dataGranularity": "1d",
+                    "range": "1d",
+                    "validRanges": [
+                        "1d",
+                        "5d",
+                        "1mo",
+                        "3mo",
+                        "6mo",
+                        "1y",
+                        "2y",
+                        "5y",
+                        "10y",
+                        "ytd",
+                        "max"
+                    ]
+                },
+                "timestamp": [
+                    1796401050
+                ],
+                "indicators": {
+                    "quote": [
+                        {
+                            "high": [
+                                7372.14013671875
+                            ],
+                            "low": [
+                                7302.1298828125
+                            ],
+                            "close": [
+                                7320.22998046875
+                            ],
+                            "open": [
+                                7351.68994140625
+                            ],
+                            "volume": [
+                                966365499
+                            ]
+                        }
+                    ],
+                    "adjclose": [
+                        {
+                            "adjclose": [
+                                7320.22998046875
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "error": null
+    }
+}

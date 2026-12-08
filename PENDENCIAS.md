@@ -44,3 +44,14 @@ Retornar `NaN` em vez de `null` também funciona (a 05 trata os dois).
 Com a Schibsted Grotesk, `font-variant-numeric: tabular-nums` (`.num` em `globals.css`) deixa a vírgula larga: "R$ 36 , 67". Nas telas da 05 os números grandes soltos não usam `.num`; nas tabelas continua. Talvez valer trocar por `font-feature-settings` só dos dígitos, ou aceitar.
 
 > Feito: a `.num` usa os dígitos da fonte `public/fonts/bullio-digitos.woff2` (só 0–9, tabulares) e a pontuação da Schibsted normal. Os dígitos alinham e a vírgula fica normal. Os números grandes soltos da 05 podem voltar a usar `.num`.
+
+## [01] Variáveis do coletor de mercado no `.env.example` — **resolvida pela Fundação**
+Acrescentar em `.env.example`, na parte dos coletores (todas opcionais, com padrão no código; ver `coletores/mercado/README.md`):
+```
+# Coletor de mercado: intervalos em ms (padrões: 30000, 600000, 300000)
+MERCADO_INTERVALO_MS=
+MERCADO_B3_FORA_PREGAO_MS=
+MERCADO_HISTORICO_MS=
+```
+
+> Feito: as três variáveis estão no `.env.example`, na parte dos coletores.
