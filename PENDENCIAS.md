@@ -103,3 +103,18 @@ Clicar num cartão do topo do Panorama abre o gráfico de `historico_diario` (1M
 
 ## [09 → 07] Indicadores novos nos dados de exemplo
 `indicadoresExemplo` (`src/dados-exemplo/valores.ts`) só tem `selic`, `medo_ganancia` e `dominancia_btc`. A tela `/cripto` lê também `valor_mercado_total`, `var_valor_mercado_total`, `dominancia_eth`, `volume_total_24h`, `btc_taxa_satvb` e `btc_halving_dias` (que a 08 grava). Sem eles, a 09 estima a faixa do topo a partir das cotações e usa `REDE_EXEMPLO` (4 sat/vB, 498 dias) em `src/components/cripto/PainelCripto.tsx`. Quando entrarem no exemplo, dá para apagar `REDE_EXEMPLO`. Também vale pôr esses nomes em `ChaveIndicador` (`src/types/banco.ts`).
+
+## [08 → 07] `GraficoLinha` com escala log
+A página da cripto precisa de escala log (liga/desliga). Hoje está numa cópia em `src/components/cripto-moeda/GraficoEscala.tsx`: igual ao `GraficoLinha`, mais a prop `log` (eixo em log10, marcas 1/2/5 × 10ⁿ de `marcasLog()` em `src/components/cripto-moeda/calculos.ts`; tooltip e variação do arraste continuam no valor real). Pedido: levar `log` para o `GraficoLinha` (e `marcasLog` para `grafico.ts`); aí a 08 apaga a cópia.
+
+## [08 → 07] `NoticiasRecentes` por ativo e com janela maior
+A página da cripto precisa das notícias que citam uma moeda nas últimas 72 h. O `NoticiasRecentes`/`useNoticias` filtra só por tema e só 24 h, então a 08 tem `useNoticiasMoeda()` em `src/components/cripto-moeda/useMoeda.ts` (consulta `ativos @> {id}`, Realtime de INSERT) e usa `ListaNoticias`. Pedido: `NoticiasRecentes`/`useNoticias` com `ativo?: string` e `janelaMs?: number`; aí a 08 troca.
+
+## [08 → 07] Id da CoinGecko em `ativos` (migration)
+O coletor cripto cria as moedas do top 100 com o id tirado do símbolo. Sem guardar o id da fonte, se uma moeda sair do top e outra com o mesmo símbolo entrar, a nova herda o id (e o histórico) da antiga. Pedido: coluna `ativos.fonte_id text` (id na fonte, ex.: "bitcoin"), com tipo em `banco.ts`. A 08 (ou quem for dona do coletor) passa a gravar e ler por ela.
+
+## [08 → Ana] Histórico completo das criptos
+O plano grátis da CoinGecko só devolve 365 dias de `market_chart` (`days=max` dá 401). Hoje `historico_diario` das 20 maiores começa em 08/12/2025, e "5A"/"Tudo" na página da cripto mostram só 1 ano. Para mais: plano pago da CoinGecko ou outra fonte gratuita de fechamentos diários.
+
+## [08 → 09] Dados novos do coletor cripto
+Já gravados (dados reais desde 08/12/2026): top 100 em `ativos` (`rank`, `logo_url`) e `cotacoes` com `var_1h`, `var_30d`, `var_1a`, `volume_24h`; em `indicadores` (e um ponto por dia em `indicadores_historico`): `valor_mercado_total`, `var_valor_mercado_total`, `dominancia_btc`, `dominancia_eth`, `volume_total_24h`, `medo_ganancia` (400 dias de histórico), `btc_taxa_satvb`, `btc_halving_dias`. Rótulos em `indicadores.rotulo`. A página de cada moeda é `/cripto/<id>`.
