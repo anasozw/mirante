@@ -1,0 +1,33 @@
+{
+ "id": "bitcoin",
+ "symbol": "btc",
+ "name": "Bitcoin",
+ "description": {
+  "en": "Bitcoin is the world's first decentralized cryptocurrency, created in 2009 by the pseudonymous Satoshi Nakamoto. It enables peer-to-peer electronic cash transactions without intermediaries like banks or governments, operating on a blockchain secured by Proof of Work mining and the SHA-256 cryptographic algorithm. \n\nWith a fixed supply cap of 21 million coins and programmatic halvings every four years that reduce miner rewards, Bitcoin is designed as a deflationary digital asset often called \"digital gold.\" Its value stems from solving the double-spending problem without trusted intermediaries,"
+ },
+ "links": {
+  "homepage": [
+   "https://www.bitcoin.org"
+  ]
+ },
+ "market_data": {
+  "circulating_supply": 20122734.375,
+  "total_supply": 20122734.375,
+  "max_supply": 21000000.0,
+  "fully_diluted_valuation": {
+   "usd": 957027557133
+  },
+  "ath": {
+   "usd": 126080
+  },
+  "ath_date": {
+   "usd": "2025-10-06T10:57:42.000Z"
+  },
+  "atl": {
+   "usd": 67.81
+  },
+  "atl_date": {
+   "usd": "2013-07-05T16:00:00.000Z"
+  }
+ }
+}

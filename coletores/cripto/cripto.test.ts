@@ -59,7 +59,7 @@ describe("CoinGecko", () => {
     expect(url.pathname).toBe("/api/v3/coins/markets");
     expect(url.searchParams.get("ids")).toBe("bitcoin,ethereum");
     expect(url.searchParams.get("vs_currency")).toBe("usd");
-    expect(url.searchParams.get("price_change_percentage")).toBe("24h,7d");
+    expect(url.searchParams.get("price_change_percentage")).toBe("1h,24h,7d,30d,1y");
   });
 
   const mercados: MercadoCoinGecko[] = [
@@ -83,8 +83,8 @@ describe("CoinGecko", () => {
 
   it("converte mercados em linhas de cotacoes", () => {
     expect(paraCotacoes(mercados, porCg)).toEqual([
-      { ativo_id: "BTC", preco: 51348, var_dia: -5.931, var_7d: -13.5, valor_mercado: 1_032_236_617_949 },
-      { ativo_id: "ETH", preco: 3000, var_dia: 1.2, var_7d: null, valor_mercado: null },
+      { ativo_id: "BTC", preco: 51348, var_dia: -5.931, var_7d: -13.5, valor_mercado: 1_032_236_617_949, var_1h: null, var_30d: null, var_1a: null, volume_24h: null },
+      { ativo_id: "ETH", preco: 3000, var_dia: 1.2, var_7d: null, valor_mercado: null, var_1h: null, var_30d: null, var_1a: null, volume_24h: null },
     ]);
   });
 
