@@ -45,6 +45,41 @@ export function bancoMercado(db: ClienteServico) {
       return count ?? 0;
     },
 
+    /** Ids dos ativos com `fonte = 'yahoo'` (os do `historico_diario` deste coletor). */
+    async carregarIdsYahoo(): Promise<string[]> {
+      const { data, error } = await db.from("ativos").select("id").eq("fonte", "yahoo").order("ordem");
+      if (error) throw new Error(`ler ativos do Yahoo: ${error.message}`);
+      return data.map((a) => a.id);
+    },
+
+    /** Data ("AAAA-MM-DD") do último ponto de `historico_diario` do ativo, ou `null`. */
+    async ultimaDataDiario(id: string): Promise<string | null> {
+      const { data, error } = await db
+        .from("historico_diario")
+        .select("data")
+        .eq("ativo_id", id)
+        .order("data", { ascending: false })
+        .limit(1);
+      if (error) throw new Error(`ler historico_diario: ${error.message}`);
+      return data[0]?.data ?? null;
+    },
+
+    /** Grava (ou regrava) fechamentos diários, em lotes de 1000. */
+    async gravarDiario(linhas: NovaLinha<"historico_diario">[]): Promise<void> {
+      for (let i = 0; i < linhas.length; i += 1000) {
+        const { error } = await db
+          .from("historico_diario")
+          .upsert(linhas.slice(i, i + 1000), { onConflict: "ativo_id,data" });
+        if (error) throw new Error(`gravar historico_diario: ${error.message}`);
+      }
+    },
+
+    /** `var_30d` e `var_1a` da cotação (só atualiza: o ativo sem cotação fica sem). */
+    async gravarVariacoes(id: string, v: { var_30d: number | null; var_1a: number | null }): Promise<void> {
+      const { error } = await db.from("cotacoes").update(v).eq("ativo_id", id);
+      if (error) throw new Error(`gravar variações: ${error.message}`);
+    },
+
     async gravarIndicador(linha: NovaLinha<"indicadores">): Promise<void> {
       const { error } = await db.from("indicadores").upsert(linha, { onConflict: "chave" });
       if (error) throw new Error(`gravar indicador: ${error.message}`);

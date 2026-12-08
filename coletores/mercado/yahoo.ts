@@ -42,9 +42,12 @@ export const SIMBOLO_YAHOO: Record<string, string> = {
   SOJA: "ZS=F",
 };
 
-/** Símbolo no Yahoo: o do mapa ou, para ação/ETF da B3 ("PETR4", "BOVA11"), "PETR4.SA". */
+/**
+ * Símbolo no Yahoo: o do mapa ou, para ação/ETF da B3 ("PETR4", "BOVA11", "B3SA3"), "PETR4.SA".
+ * Ações novas (botão "Nova ação" do Preço-teto) entram por aqui, sem mexer no mapa.
+ */
 export function simboloYahoo(id: string): string | undefined {
-  return SIMBOLO_YAHOO[id] ?? (/^[A-Z]{4}\d{1,2}$/.test(id) ? `${id}.SA` : undefined);
+  return SIMBOLO_YAHOO[id] ?? (/^[A-Z][A-Z0-9]{3}\d{1,2}$/.test(id) ? `${id}.SA` : undefined);
 }
 
 /** Trecho da resposta de `GET /v8/finance/chart/{símbolo}` que usamos. */
@@ -60,6 +63,8 @@ export type RespostaYahoo = {
             previousClose?: number | null;
             /** Hora do último negócio, em segundos Unix. */
             regularMarketTime?: number | null;
+            /** Fuso da bolsa em segundos (ex.: -18000 em Toronto). */
+            gmtoffset?: number | null;
           };
           timestamp?: number[] | null;
           indicators?: { quote?: { close?: (number | null)[] | null }[] | null } | null;
