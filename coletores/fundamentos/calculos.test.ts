@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { converter, lpaDozeMeses } from "./brapi";
+import { coberturaJuros, converter, logoValido, lpaDozeMeses, lucrosAnuais, type ResultadoBrapi } from "./brapi";
+import petr4 from "./__fixtures__/brapi-PETR4.json";
+import itub4 from "./__fixtures__/brapi-ITUB4.json";
+import mglu3 from "./__fixtures__/brapi-MGLU3.json";
+import { anosComLucro, calcularResiliencia, ehFinanceira, razaoDividendoEstresse } from "../../src/lib/resiliencia";
 import {
   anosDividendos,
   dataBrasilia,
+  dividendosPorAno,
   dpa12m,
+  fechamentosDiarios,
+  liquidezMedia2m,
+  payout,
+  periodoHistorico,
   juntarProventos,
   tipoProvento,
   volatilidadeAnual,
@@ -182,5 +191,132 @@ describe("lpaDozeMeses", () => {
     expect(lpaDozeMeses({ trailingEps: 10.89, sharesOutstanding: 0 })).toBe(10.89);
     expect(lpaDozeMeses({ netIncomeToCommon: 1e9 })).toBeNull();
     expect(lpaDozeMeses(null)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- rodada 2 (respostas reais em __fixtures__)
+
+
+const resultado = (j: unknown) => (j as { results: ResultadoBrapi[] }).results[0];
+const HOJE = new Date("2026-12-08T18:00:00Z");
+
+describe("converter com módulos (08/12/2026)", () => {
+  it("PETR4: indicadores, DRE e logo", () => {
+    const d = converter(resultado(petr4), "teste");
+    expect(d.roe).toBeCloseTo(27.8228, 3);
+    expect(d.ebitda).toBe(289_816_000_000);
+    expect(d.divida_liquida).toBe(362_505_000_000 - 62_636_000_000);
+    expect(d.liquidez_corrente).toBeCloseTo(0.898, 3);
+    expect(d.cobertura_juros).toBeCloseTo(145_628 / 3_315, 3);
+    expect(d.patrimonio_liquido).toBeGreaterThan(4e11);
+    expect(d.valor_mercado).toBeGreaterThan(5e11);
+    expect(d.logo_url).toBe("https://icons.brapi.dev/icons/PETR4.svg");
+    expect(anosComLucro(d.lucros)).toBe(9); // prejuízo em 2016
+  });
+
+  it("ITUB4 (banco): sem EBITDA, EBIT nem dívida → financeira", () => {
+    const d = converter(resultado(itub4), "teste");
+    expect(d.ebitda).toBeNull();
+    expect(d.cobertura_juros).toBeNull();
+    expect(d.divida_liquida).toBeNull();
+    expect(ehFinanceira(d)).toBe(true);
+    expect(anosComLucro(d.lucros)).toBe(10);
+  });
+
+  it("MGLU3: lucro 12m negativo, cobertura < 1", () => {
+    const d = converter(resultado(mglu3), "teste");
+    expect(d.lucro_liquido).toBeLessThan(0);
+    expect(d.cobertura_juros).toBeLessThan(1);
+    expect(ehFinanceira(d)).toBe(false);
+    const r = calcularResiliencia({
+      ...d,
+      anos_lucro: anosComLucro(d.lucros),
+      razao_dividendo_estresse: razaoDividendoEstresse(d.lucros, dividendosPorAno(juntarProventos(d.proventos))),
+      financeira: false,
+    });
+    expect(r.partes.cobertura_juros).toBe(0);
+    expect(r.nota).not.toBeNull();
+  });
+});
+
+describe("funções da DRE e do logo", () => {
+  it("lucrosAnuais ignora trimestres e linhas sem lucro", () => {
+    expect(
+      lucrosAnuais([
+        { type: "yearly", endDate: "2025-12-31", netIncome: 5 },
+        { type: "quarterly", endDate: "2025-09-30", netIncome: 1 },
+        { type: "yearly", endDate: "2024-12-31", netIncome: null },
+      ]),
+    ).toEqual([{ ano: 2025, lucro: 5 }]);
+  });
+
+  it("coberturaJuros usa o ano mais novo e a despesa em módulo", () => {
+    expect(
+      coberturaJuros([
+        { endDate: "2024-12-31", ebit: 1, financialExpenses: -1 },
+        { endDate: "2025-12-31", ebit: 10, financialExpenses: -4 },
+      ]),
+    ).toBe(2.5);
+    expect(coberturaJuros([{ endDate: "2025-12-31", ebit: 10, interestExpense: -2, financialExpenses: -4 }])).toBe(5);
+    expect(coberturaJuros([{ endDate: "2025-12-31", ebit: 10, financialExpenses: 0 }])).toBeNull();
+    expect(coberturaJuros(null)).toBeNull();
+  });
+
+  it("logoValido recusa o logo genérico da brapi", () => {
+    expect(logoValido("https://icons.brapi.dev/icons/BRAPI.svg")).toBeNull();
+    expect(logoValido("http://x/a.svg")).toBeNull();
+    expect(logoValido(null)).toBeNull();
+  });
+});
+
+describe("histórico diário, liquidez e payout", () => {
+  const pontos: PontoPreco[] = [
+    { date: Date.parse("2026-12-08T03:00:00Z") / 1000, close: 40.41, volume: 100 },
+    { date: Date.parse("2026-12-05T03:00:00Z") / 1000, close: 42, volume: 200 },
+    { date: Date.parse("2026-12-04T03:00:00Z") / 1000, close: null },
+    { date: Date.parse("2026-09-01T03:00:00Z") / 1000, close: 30, volume: 1000 },
+  ];
+
+  it("fechamentosDiarios: ordem de data, sem nulos, a partir do último gravado", () => {
+    expect(fechamentosDiarios(pontos)).toEqual([
+      { data: "2026-09-01", fechamento: 30 },
+      { data: "2026-12-05", fechamento: 42 },
+      { data: "2026-12-08", fechamento: 40.41 },
+    ]);
+    expect(fechamentosDiarios(pontos, "2026-12-05").map((p) => p.data)).toEqual(["2026-12-05", "2026-12-08"]);
+  });
+
+  it("liquidezMedia2m: média de preço × volume dos últimos 61 dias", () => {
+    expect(liquidezMedia2m(pontos, HOJE)).toBe(Math.round((4041 + 8400) / 2));
+    expect(liquidezMedia2m([], HOJE)).toBeNull();
+  });
+
+  it("payout: só com LPA positivo", () => {
+    expect(payout(2, 4)).toBe(50);
+    expect(payout(1, -0.5)).toBeNull();
+    expect(payout(null, 2)).toBeNull();
+  });
+
+  it("periodoHistorico: 5 anos na primeira vez, depois só o buraco", () => {
+    expect(periodoHistorico(null, HOJE)).toBe("5y");
+    expect(periodoHistorico("2026-12-07", HOJE)).toBe("5d");
+    expect(periodoHistorico("2026-11-20", HOJE)).toBe("1mo");
+    expect(periodoHistorico("2026-10-01", HOJE)).toBe("3mo");
+    expect(periodoHistorico("2026-03-01", HOJE)).toBe("1y");
+    expect(periodoHistorico("2025-01-01", HOJE)).toBe("5y");
+    expect(periodoHistorico("2026-12-07", HOJE, "1y")).toBe("1y");
+  });
+
+  it("dividendosPorAno soma pela data-com", () => {
+    expect(
+      dividendosPorAno([
+        { data_com: "2025-03-01", valor: 1, tipo: "dividendo" },
+        { data_com: "2025-09-01", valor: 0.5, tipo: "jcp" },
+        { data_com: "2024-03-01", valor: 2, tipo: "dividendo" },
+      ]),
+    ).toEqual([
+      { ano: 2025, valor: 1.5 },
+      { ano: 2024, valor: 2 },
+    ]);
   });
 });

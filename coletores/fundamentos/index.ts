@@ -4,7 +4,8 @@
  *   logo, histórico diário e proventos; grava `dividendos`, `historico_diario`,
  *   `ativos.logo_url` e `fundamentos` (preço-teto, página da ação e Resiliência a crises).
  * - Para os ETFs e os índices da B3 (`fonte = 'brapi'`), só `historico_diario`.
- * Na primeira vez o histórico vem de 5 anos; depois, só o que falta (1 ponto por dia).
+ * O histórico diário (e com ele a volatilidade e a liquidez) vem do Yahoo, que dá 5 anos
+ * de graça; se o Yahoo falhar, da brapi. Na primeira vez, 5 anos; depois, só o que falta.
  *
  *   npm run coletor:fundamentos                      # roda já e depois a cada 24 h
  *   npx tsx coletores/fundamentos/index.ts --uma-vez # uma rodada só e sai
@@ -18,7 +19,8 @@ import {
   razaoDividendoEstresse,
 } from "../../src/lib/resiliencia";
 import { aoEncerrar, emLoop, esperar, logar, logarAviso, logarErro, supabaseServico } from "../comum";
-import { buscarBrapi, buscarHistoricoBrapi, temToken, type DadosBrapi } from "./brapi";
+import { buscarBrapi, buscarHistoricoBrapi, buscarIconeBrapi, temToken, type DadosBrapi } from "./brapi";
+import { buscarHistoricoYahoo } from "./yahoo";
 import {
   anosDividendos,
   dividendosPorAno,
@@ -41,16 +43,20 @@ const UM_DIA_MS = 24 * 60 * 60 * 1000;
 const PAUSA_MS = 1_000;
 /** Linhas por upsert em `historico_diario` (5 anos ≈ 1250 pontos). */
 const LOTE = 500;
+/** Menos que isso num pedido de 5 anos: a fonte não tem a série (tenta a outra). */
+const MIN_PONTOS_5A = 200;
 
 type AtivoB3 = { id: string; tipo: TipoAtivo };
 
-/** Ações, ETFs e índices da B3 (fonte 'brapi'), na ordem de cadastro. */
+/**
+ * Todas as ações de `ativos` (inclusive as adicionadas pelo usuário no /teto), mais os
+ * ETFs e índices da B3 (`fonte = 'brapi'`). Lido a cada rodada: ação nova entra sozinha.
+ */
 async function ativosB3(): Promise<AtivoB3[]> {
   const { data, error } = await supabaseServico()
     .from("ativos")
     .select("id,tipo")
-    .eq("fonte", "brapi")
-    .in("tipo", ["acao", "etf", "indice"])
+    .or("tipo.eq.acao,and(fonte.eq.brapi,tipo.in.(etf,indice))")
     .order("tipo")
     .order("ordem");
   if (error) throw new Error(`não consegui ler os ativos da B3: ${error.message}`);
@@ -69,6 +75,59 @@ async function ultimoDia(id: string): Promise<string | null> {
   return data[0]?.data ?? null;
 }
 
+/** Primeiro dia gravado em `historico_diario`, ou `null`. */
+async function primeiroDia(id: string): Promise<string | null> {
+  const { data, error } = await supabaseServico()
+    .from("historico_diario")
+    .select("data")
+    .eq("ativo_id", id)
+    .order("data", { ascending: true })
+    .limit(1);
+  if (error) throw new Error(`ler historico_diario de ${id}: ${error.message}`);
+  return data[0]?.data ?? null;
+}
+
+/**
+ * Último dia gravado, ou `null` se o histórico ainda não tem os 5 anos (primeira vez, ou
+ * só os 3 meses que a brapi grátis deu): aí o coletor pede 5 anos de novo.
+ */
+async function ultimoDiaCompleto(id: string, agora: Date): Promise<string | null> {
+  const primeiro = await primeiroDia(id);
+  const quatroAnos = new Date(agora.getTime() - 4 * 365 * UM_DIA_MS).toISOString().slice(0, 10);
+  if (primeiro === null || primeiro > quatroAnos) return null;
+  return ultimoDia(id);
+}
+
+type Historico = { pontos: PontoPreco[]; fonte: string; periodo: string; ultima: string | null };
+
+/** Pontos diários do Yahoo; se falhar, da brapi (`reserva`). */
+async function buscarHistorico(
+  id: string,
+  agora: Date,
+  minimo: "5d" | "1y",
+  reserva: (periodo: string) => Promise<PontoPreco[]>,
+): Promise<Historico> {
+  const ultima = await ultimoDiaCompleto(id, agora);
+  const periodo = periodoHistorico(ultima, agora, minimo);
+  try {
+    const pontos = await buscarHistoricoYahoo(id, periodo);
+    // pediu anos e veio quase nada (o Yahoo só tem o dia de hoje do IFIX e do SMLL): tenta a brapi
+    const curto = periodo === "5y" && pontos.length < MIN_PONTOS_5A;
+    if (pontos.length > 0 && !curto) return { pontos, fonte: "Yahoo", periodo, ultima };
+    logarAviso(ORIGEM, `Yahoo deu só ${pontos.length} dias de ${id}; tentando a brapi`);
+    try {
+      const daBrapi = await reserva(periodo);
+      if (daBrapi.length > pontos.length) return { pontos: daBrapi, fonte: "brapi", periodo, ultima };
+    } catch (erro) {
+      logarAviso(ORIGEM, `brapi também falhou para ${id}`, erro);
+    }
+    return { pontos, fonte: "Yahoo", periodo, ultima };
+  } catch (erro) {
+    logarAviso(ORIGEM, `Yahoo falhou para ${id}; tentando a brapi`, erro);
+  }
+  return { pontos: await reserva(periodo), fonte: "brapi", periodo, ultima };
+}
+
 /** Grava os fechamentos a partir do último dia já gravado. Devolve quantos. */
 async function gravarHistorico(id: string, pontos: PontoPreco[], ultima: string | null): Promise<number> {
   const linhas = fechamentosDiarios(pontos, ultima).map((p) => ({ ativo_id: id, ...p }));
@@ -79,6 +138,12 @@ async function gravarHistorico(id: string, pontos: PontoPreco[], ultima: string 
     if (error) throw new Error(`gravar historico_diario de ${id}: ${error.message}`);
   }
   return linhas.length;
+}
+
+async function gravarLogo(ticker: string, url: string | null): Promise<void> {
+  if (!url) return;
+  const { error } = await supabaseServico().from("ativos").update({ logo_url: url }).eq("id", ticker);
+  if (error) logarAviso(ORIGEM, `não gravei o logo de ${ticker}: ${error.message}`);
 }
 
 async function fundamentosAtuais(ticker: string): Promise<Fundamentos | null> {
@@ -103,8 +168,35 @@ const CAMPOS_BRAPI = [
 
 async function coletarAcao(ticker: string, agora: Date): Promise<void> {
   const banco = supabaseServico();
-  const ultima = await ultimoDia(ticker);
-  const dados = await buscarBrapi(ticker, periodoHistorico(ultima, agora, "1y"));
+
+  // 1) histórico diário (Yahoo): vale mesmo se a brapi recusar a ação
+  let doBrapi: DadosBrapi | null = null;
+  const hist = await buscarHistorico(ticker, agora, "1y", async (periodo) => {
+    doBrapi = await buscarBrapi(ticker, periodo);
+    return doBrapi.historico;
+  });
+  const pontos = await gravarHistorico(ticker, hist.pontos, hist.ultima);
+  const vol = volatilidadeAnual(hist.pontos, agora);
+  const liquidez = liquidezMedia2m(hist.pontos, agora);
+
+  // 2) fundamentos e proventos (brapi)
+  let dados: DadosBrapi;
+  try {
+    dados = doBrapi ?? (await buscarBrapi(ticker, "3mo"));
+  } catch (erro) {
+    // brapi recusou (plano grátis): grava ao menos volatilidade e liquidez, que vêm do histórico
+    const parcial: Database["public"]["Tables"]["fundamentos"]["Update"] = {};
+    if (vol !== null) parcial.volatilidade_1a = vol;
+    if (liquidez !== null) parcial.liquidez_media_2m = liquidez;
+    if (Object.keys(parcial).length > 0) {
+      // upsert: a ação recém-adicionada ainda não tem linha em `fundamentos`
+      const { error } = await banco.from("fundamentos").upsert({ ativo_id: ticker, ...parcial }, { onConflict: "ativo_id" });
+      if (error) logarAviso(ORIGEM, `não gravei volatilidade e liquidez de ${ticker}: ${error.message}`);
+    }
+    await gravarLogo(ticker, await buscarIconeBrapi(ticker));
+    logarAviso(ORIGEM, `${ticker}: ${pontos} dias de histórico (${hist.fonte}); brapi recusou os fundamentos`, erro);
+    return;
+  }
   const proventos = juntarProventos(dados.proventos);
 
   if (proventos.length > 0) {
@@ -113,12 +205,7 @@ async function coletarAcao(ticker: string, agora: Date): Promise<void> {
     if (error) throw new Error(`gravar dividendos de ${ticker}: ${error.message}`);
   }
 
-  const pontos = await gravarHistorico(ticker, dados.historico, ultima);
-
-  if (dados.logo_url) {
-    const { error } = await banco.from("ativos").update({ logo_url: dados.logo_url }).eq("id", ticker);
-    if (error) logarAviso(ORIGEM, `não gravei o logo de ${ticker}: ${error.message}`);
-  }
+  await gravarLogo(ticker, dados.logo_url ?? (await buscarIconeBrapi(ticker)));
 
   // Campo que não veio nesta rodada (plano não deu, módulo vazio): mantém o que já está no banco.
   const anterior = await fundamentosAtuais(ticker);
@@ -134,9 +221,7 @@ async function coletarAcao(ticker: string, agora: Date): Promise<void> {
     if (valor !== null) linha[campo] = valor;
     else faltou.push(campo);
   }
-  const vol = volatilidadeAnual(dados.historico, agora);
   if (vol !== null) linha.volatilidade_1a = vol;
-  const liquidez = liquidezMedia2m(dados.historico, agora);
   if (liquidez !== null) linha.liquidez_media_2m = liquidez;
   const anosLucro = anosComLucro(dados.lucros);
   if (anosLucro !== null) linha.anos_lucro = anosLucro;
@@ -177,7 +262,7 @@ async function coletarAcao(ticker: string, agora: Date): Promise<void> {
     ORIGEM,
     `${ticker}: DPA 12m ${linha.dpa_12m}, ${linha.anos_dividendos}/10 anos, ${proventos.length} proventos` +
       ` · resiliência ${linha.resiliencia ?? "–"}${financeira ? " (financeira)" : ""}` +
-      ` · ${pontos} dias de histórico${ultima ? "" : " (primeira vez)"}` +
+      ` · ${pontos} dias de histórico (${hist.fonte} ${hist.periodo})` +
       (faltou.length ? ` · sem ${faltou.join(", ")}` : "") +
       ` · pedido ${dados.nivel}`,
   );
@@ -185,10 +270,9 @@ async function coletarAcao(ticker: string, agora: Date): Promise<void> {
 
 /** ETF ou índice: só o histórico diário. */
 async function coletarHistorico(id: string, agora: Date): Promise<void> {
-  const ultima = await ultimoDia(id);
-  const periodo = periodoHistorico(ultima, agora);
-  const pontos = await gravarHistorico(id, await buscarHistoricoBrapi(id, periodo), ultima);
-  logar(ORIGEM, `${id}: ${pontos} dias de histórico (pedido ${periodo})`);
+  const hist = await buscarHistorico(id, agora, "5d", (periodo) => buscarHistoricoBrapi(id, periodo));
+  const pontos = await gravarHistorico(id, hist.pontos, hist.ultima);
+  logar(ORIGEM, `${id}: ${pontos} dias de histórico (${hist.fonte} ${hist.periodo})`);
 }
 
 async function rodada(): Promise<void> {

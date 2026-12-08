@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/ui";
-import { PaginaAcao } from "@/components/teto/PaginaAcao";
+import { PaginaAcao } from "@/components/acao/PaginaAcao";
 
 export async function generateMetadata({ params }: PageProps<"/acao/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;

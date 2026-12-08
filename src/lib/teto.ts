@@ -70,6 +70,12 @@ export function pvp(cotacao: Talvez, vpa: Talvez): number | null {
   return cotacao / vpa;
 }
 
+/** P/L: `cotação ÷ lpa`. `null` com LPA ≤ 0 (prejuízo: P/L não tem sentido). */
+export function pl(cotacao: Talvez, lpa: Talvez): number | null {
+  if (!ok(cotacao) || !positivo(lpa)) return null;
+  return cotacao / lpa;
+}
+
 export type StatusTeto = "Margem positiva" | "Sem margem";
 
 /** Texto do selo: margem > 0 é "Margem positiva"; zero, negativa ou sem dado, "Sem margem". */

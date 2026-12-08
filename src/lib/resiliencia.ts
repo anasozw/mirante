@@ -244,9 +244,13 @@ export function partesDaTela(f: Fundamentos): ParteResiliencia[] {
     razao_dividendo_estresse: ok(gravadas?.dividendo_estresse) ? gravadas.dividendo_estresse / 100 : null,
     financeira,
   }).detalhes;
-  if (!gravadas) return calculadas;
+  const semDre = (p: ParteResiliencia): ParteResiliencia =>
+    p.chave === "dividendo_estresse" && p.nota === null && !ok(f.anos_lucro)
+      ? { ...p, frase: "Sem o histórico de lucros para comparar" }
+      : p;
+  if (!gravadas) return calculadas.map(semDre);
 
-  return calculadas.map((p) => {
+  return calculadas.map(semDre).map((p) => {
     if (!p.aplica) return p;
     const nota = gravadas[p.chave];
     if (!ok(nota)) return p.nota === null ? p : { ...p, nota: null, frase: "Sem dado na última atualização" };

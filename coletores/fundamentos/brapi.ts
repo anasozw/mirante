@@ -193,14 +193,38 @@ export const simboloBrapi = (id: string) => SIMBOLO_BRAPI[id] ?? id;
  * `range`: "5y" na primeira vez, "5d" depois.
  */
 export async function buscarHistoricoBrapi(id: string, range: string): Promise<PontoPreco[]> {
-  const r = await pedir(simboloBrapi(id), { range, interval: "1d" });
-  return r.historicalDataPrice ?? [];
+  try {
+    const r = await pedir(simboloBrapi(id), { range, interval: "1d" });
+    return r.historicalDataPrice ?? [];
+  } catch (erro) {
+    // plano grátis: só até 3 meses
+    if (!recusaDoPlano(erro) || range === "3mo") throw erro;
+    const r = await pedir(simboloBrapi(id), { range: "3mo", interval: "1d" });
+    return r.historicalDataPrice ?? [];
+  }
 }
 
 /** Logo da brapi, menos o genérico que ela devolve para ticker sem logo. */
 export function logoValido(url: string | null | undefined): string | null {
   if (!url || !/^https:\/\//.test(url)) return null;
   return /\/BRAPI\.(svg|png)$/i.test(url) ? null : url;
+}
+
+/** Endereço do logo na CDN de ícones da brapi (aberta, não gasta cota nem precisa de plano). */
+export const urlIconeBrapi = (ticker: string) => `https://icons.brapi.dev/icons/${encodeURIComponent(ticker)}.svg`;
+
+/**
+ * Logo pela CDN da brapi, para a ação que a API recusou (plano grátis). Só se a imagem
+ * existir (200 com svg); senão `null`.
+ */
+export async function buscarIconeBrapi(ticker: string): Promise<string | null> {
+  const url = urlIconeBrapi(ticker);
+  try {
+    const resp = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+    return resp.ok && (resp.headers.get("content-type") ?? "").includes("svg") ? url : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Lucro de cada ano da DRE anual (`endDate` → ano). */

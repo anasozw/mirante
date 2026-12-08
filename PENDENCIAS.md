@@ -50,6 +50,8 @@ Retornar `NaN` em vez de `null` também funciona (a 05 trata os dois).
 
 > Em parte (07): a tabela `historico_diario` existe na `0002_rodada2.sql` e tem dados de exemplo de 2 anos (`historicoDiarioExemplo`). Falta o coletor preencher (tarefa 10 para a B3) e a tela usar (tarefa 10).
 
+> Feito (10): o coletor de fundamentos grava `historico_diario` de ações, ETFs e índices da B3 (5 anos pelo Yahoo na primeira vez, depois o que falta; IFIX e SMLL pela brapi, 3 meses) e `/acao/[ticker]` usa `GraficoLinha` com 1M/6M/1A/5A e a linha do teto.
+
 ## [05 → 00] Classe `.num` espaça a vírgula — **resolvida pela Fundação**
 Com a Schibsted Grotesk, `font-variant-numeric: tabular-nums` (`.num` em `globals.css`) deixa a vírgula larga: "R$ 36 , 67". Nas telas da 05 os números grandes soltos não usam `.num`; nas tabelas continua. Talvez valer trocar por `font-feature-settings` só dos dígitos, ou aceitar.
 
@@ -70,8 +72,24 @@ MERCADO_HISTORICO_MS=
 O teste do plano Pro da brapi acabou em 08/12/2026. No plano grátis (e sem token) a brapi só responde **PETR4, VALE3, ITUB4 e MGLU3**, sem módulos (sem VPA), e só **1 ticker por requisição**; as outras ações dão HTTP 403. Hoje o coletor de fundamentos atualiza 4 das 12 ações (as outras ficam com os dados de 08/12/2026, nada é apagado).
 - **10**: os módulos de balanço/DRE, os logos e os 5 anos de `historico_diario` da B3 pela brapi não vão funcionar sem plano pago. Antes de começar, confira com a Ana se haverá plano; senão, `historico_diario` da B3 pode vir do Yahoo (`PETR4.SA`, `^BVSP`, ver `simboloYahoo()` em `coletores/mercado/yahoo.ts`; é pasta da 11, então copie a ideia ou peça aqui).
 - **10**: MGLU3 está com `volatilidade_1a` ≈ 170% no banco (provável grupamento sem ajuste no preço). Conferir antes de usar na Resiliência.
+
+> Feito (10): sem plano pago (decisão da Ana em 08/12/2026), o histórico diário da B3 vem do Yahoo e os fundamentos continuam pela brapi; o que o plano grátis não dá fica `null` (lista em `coletores/fundamentos/README.md`), inclusive a Resiliência. MGLU3: a Resiliência não usa volatilidade; a série tem uma queda de 58% em 26/10/2026 (anotado no README).
 - **11**: a validação de ticker da "Nova ação" na brapi só aceita os 4 tickers acima no plano grátis. As cotações da B3 já vêm do Yahoo (`MERCADO_FONTE_B3`, padrão `yahoo`).
 
 ## [07] Migration 0002 e seed para aplicar (Ana)
 `supabase/migrations/0002_rodada2.sql` e o `supabase/seed.sql` novo (RUT, GSPTSE, SZSE, BSESN; IXIC = "Nasdaq Composite") estão commitados e **ainda não foram aplicados** no Supabase. Até lá, o coletor de notícias falha a cada rodada ("column noticias.outras_fontes does not exist") e os 4 índices novos não aparecem.
 
+
+## [11 → 10] Fundamentos das ações adicionadas pelo usuário
+(Copiado da branch `tarefa-11-teto-panorama`.) O coletor de fundamentos precisa ler todas as ações de `ativos` a cada rodada.
+
+> Feito (10): o coletor lê a cada rodada todas as ações de `ativos` (`tipo = 'acao'`, qualquer fonte) e os ETFs e índices da B3. EGIE3 recebeu `historico_diario` (5 anos), volatilidade e liquidez; os outros fundamentos dela dependem de plano pago da brapi (hoje 403).
+
+## [10 → 11] Passar a nota de Resiliência para o Comparador
+`notaComparador` (`src/lib/teto.ts`) aceita agora `resiliencia` (0–100, opcional): usa a nota de Resiliência quando existe e a volatilidade quando não. Em `src/components/teto/calculos.ts`, `notaDe` precisa passar `resiliencia: f?.resiliencia` (pôr `resiliencia` em `LinhaAcao` no `montarLinha`) e não devolver `null` quando só a volatilidade falta mas há nota de Resiliência. Sem isso o Comparador continua só com a volatilidade.
+
+## [10 → 11] Arquivos da página da ação antigos sem uso
+`/acao/[ticker]` agora usa `src/components/acao/PaginaAcao.tsx`. Em `src/components/teto/`, `PaginaAcao.tsx`, `GraficoPrecoTeto.tsx`, `exemplo.ts` (`serieAnoExemplo`) e `useHistoricoAno` (em `dados.ts`) ficaram sem uso e podem ser apagados. A página nova importa da 11: `useAcoes`, `useDividendos`, `Pisca`, `LinhaAcao`, `Dividendos`, `Situacao`, `MargemComBarra`, `PrecoPiscante`, `SeloStatus`, `Simulador` (não mudar as assinaturas sem avisar).
+
+## [10 → 07] Resiliência dos dados de exemplo com `resiliencia.ts`
+`resilienciaExemplo` em `src/dados-exemplo/valores.ts` inventa as partes; elas não batem com as frases que a tela monta dos campos (ex.: MGLU3 sem dividendo aparece com "dividendo sob estresse" 20; endividamento aleatório). Sugestão: calcular com `calcularResiliencia` de `src/lib/resiliencia.ts` (passando `ehFinanceira(...)` e uma `razao_dividendo_estresse` inventada, `null` para quem não paga dividendo).

@@ -6,6 +6,7 @@ import {
   graham,
   margem,
   notaComparador,
+  pl,
   pvp,
   resumoTeto,
   status,
@@ -215,5 +216,14 @@ describe("resumoTeto", () => {
       expect(r.tetoMedio, f.ativo_id).not.toBeNull();
       expect(r.margem, f.ativo_id).not.toBeNull();
     }
+  });
+});
+
+describe("pl", () => {
+  it("cotação ÷ LPA; null com prejuízo ou sem dado", () => {
+    expect(pl(40, 10)).toBe(4);
+    expect(pl(9, -0.12)).toBeNull();
+    expect(pl(9, 0)).toBeNull();
+    expect(pl(null, 2)).toBeNull();
   });
 });
