@@ -89,6 +89,8 @@ export type PontoPreco = {
   date: number;
   close: number | null;
   adjustedClose?: number | null;
+  /** Ações negociadas no dia. */
+  volume?: number | null;
 };
 
 /** Mínimo de retornos diários para a volatilidade valer alguma coisa. */
@@ -114,6 +116,73 @@ export function volatilidadeAnual(pontos: PontoPreco[], agora: Date): number | n
   const media = retornos.reduce((s, r) => s + r, 0) / retornos.length;
   const variancia = retornos.reduce((s, r) => s + (r - media) ** 2, 0) / (retornos.length - 1);
   return arredondar(Math.sqrt(variancia) * Math.sqrt(252) * 100, 4);
+}
+
+/** Ponto de `historico_diario`. */
+export type FechamentoDia = { data: string; fechamento: number };
+
+/**
+ * Fechamentos por dia (data de Brasília) para `historico_diario`, do mais antigo ao mais novo.
+ * Usa `close` (a brapi já ajusta desdobramentos e grupamentos; o `adjustedClose` também
+ * desconta proventos e deixa o preço de anos atrás bem abaixo do que foi negociado).
+ * Só os dias a partir de `desde` (inclusive: o último dia gravado é regravado, porque
+ * pode ter sido gravado com o pregão ainda aberto). Dia repetido: fica o último ponto.
+ */
+export function fechamentosDiarios(pontos: readonly PontoPreco[], desde: string | null = null): FechamentoDia[] {
+  const porDia = new Map<string, number>();
+  for (const p of [...pontos].sort((a, b) => a.date - b.date)) {
+    const v = p.close;
+    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0 || !Number.isFinite(p.date)) continue;
+    const data = dataBrasilia(new Date(p.date * 1000));
+    if (desde !== null && data < desde) continue;
+    porDia.set(data, v);
+  }
+  return [...porDia.entries()].map(([data, fechamento]) => ({ data, fechamento }));
+}
+
+/**
+ * Liquidez média diária dos últimos 2 meses (61 dias), em R$: média de fechamento × volume
+ * dos pregões do período. `null` sem pregões com volume.
+ */
+export function liquidezMedia2m(pontos: readonly PontoPreco[], agora: Date): number | null {
+  const inicio = agora.getTime() - 61 * DIA_MS;
+  const valores = pontos
+    .filter((p) => p.date * 1000 >= inicio && p.date * 1000 <= agora.getTime())
+    .map((p) => (p.close ?? 0) * (p.volume ?? 0))
+    .filter((v) => Number.isFinite(v) && v > 0);
+  if (valores.length === 0) return null;
+  return Math.round(valores.reduce((s, v) => s + v, 0) / valores.length);
+}
+
+/**
+ * Quanto histórico pedir à brapi, pelo último dia já gravado em `historico_diario`:
+ * nada gravado (primeira vez) ou mais de 1 ano parado → "5y"; senão o menor período que
+ * cobre o buraco. `minimo` (ex.: "1y" para a volatilidade das ações) vale quando é maior.
+ */
+export function periodoHistorico(ultima: string | null, agora: Date, minimo: "5d" | "1y" = "5d"): string {
+  if (ultima === null) return "5y";
+  const dias = (agora.getTime() - Date.parse(`${ultima}T15:00:00Z`)) / DIA_MS;
+  if (dias > 360) return "5y";
+  if (minimo === "1y" || dias > 85) return "1y";
+  if (dias > 25) return "3mo";
+  if (dias > 4) return "1mo";
+  return "5d";
+}
+
+/** Proventos somados por ano da data-com (para o dividendo sob estresse). */
+export function dividendosPorAno(proventos: readonly Provento[]): { ano: number; valor: number }[] {
+  const porAno = new Map<number, number>();
+  for (const p of proventos) {
+    const ano = Number(p.data_com.slice(0, 4));
+    if (Number.isInteger(ano) && p.valor > 0) porAno.set(ano, (porAno.get(ano) ?? 0) + p.valor);
+  }
+  return [...porAno.entries()].map(([ano, valor]) => ({ ano, valor: arredondar(valor, 8) }));
+}
+
+/** Payout em %: DPA 12m ÷ LPA. `null` com LPA ≤ 0 (prejuízo) ou sem dado. */
+export function payout(dpa: number | null, lpa: number | null): number | null {
+  if (dpa === null || lpa === null || !Number.isFinite(dpa) || !Number.isFinite(lpa) || lpa <= 0) return null;
+  return arredondar((dpa / lpa) * 100, 4);
 }
 
 function arredondar(x: number, casas: number): number {

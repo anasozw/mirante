@@ -160,6 +160,30 @@ describe("notaComparador", () => {
       notaComparador({ cotacao: null, dpa_12m: null, anos_dividendos: null, volatilidade_1a: null }),
     ).toEqual({ preco: 0, renda: 0, dividendo: 0, resiliencia: 0, total: 0 });
   });
+
+  it("usa a nota de Resiliência a crises quando existe, no lugar da volatilidade", () => {
+    const base = { cotacao: 24.1, dpa_12m: 2.2, anos_dividendos: 10, volatilidade_1a: 28 };
+    const n = notaComparador({ ...base, resiliencia: 40 });
+    expect(n.resiliencia).toBe(40);
+    // 100×0,35 + 76,07×0,2 + 100×0,2 + 40×0,25 = 80,21
+    expect(n.total).toBe(80);
+    // nota 0 é nota (não cai na volatilidade)
+    expect(notaComparador({ ...base, resiliencia: 0 }).resiliencia).toBe(0);
+  });
+
+  it("sem nota de Resiliência (null, undefined ou NaN), volta para a volatilidade", () => {
+    const base = { cotacao: 24.1, dpa_12m: 2.2, anos_dividendos: 10, volatilidade_1a: 28 };
+    for (const resiliencia of [null, undefined, Number.NaN]) {
+      expect(notaComparador({ ...base, resiliencia }).resiliencia).toBeCloseTo(71.1111, 4);
+    }
+    expect(notaComparador({ ...base, volatilidade_1a: null, resiliencia: null }).resiliencia).toBe(0);
+  });
+
+  it("limita a nota de Resiliência entre 0 e 100", () => {
+    const base = { cotacao: 24.1, dpa_12m: 2.2, anos_dividendos: 10, volatilidade_1a: 28 };
+    expect(notaComparador({ ...base, resiliencia: 130 }).resiliencia).toBe(100);
+    expect(notaComparador({ ...base, resiliencia: -5 }).resiliencia).toBe(0);
+  });
 });
 
 describe("resumoTeto", () => {
