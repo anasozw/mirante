@@ -118,3 +118,6 @@ O plano grátis da CoinGecko só devolve 365 dias de `market_chart` (`days=max` 
 
 ## [08 → 09] Dados novos do coletor cripto
 Já gravados (dados reais desde 08/12/2026): top 100 em `ativos` (`rank`, `logo_url`) e `cotacoes` com `var_1h`, `var_30d`, `var_1a`, `volume_24h`; em `indicadores` (e um ponto por dia em `indicadores_historico`): `valor_mercado_total`, `var_valor_mercado_total`, `dominancia_btc`, `dominancia_eth`, `volume_total_24h`, `medo_ganancia` (400 dias de histórico), `btc_taxa_satvb`, `btc_halving_dias`. Rótulos em `indicadores.rotulo`. A página de cada moeda é `/cripto/<id>`.
+
+## [07 → 09, 11] "Atualiza sozinho a cada 30 s" na tela de cripto
+Depois dos merges, `/cripto` usa o `Atualizado` de `src/components/panorama/Atualizado.tsx` (11), que agora diz "a cada 30 s" (intervalo do coletor de mercado). O coletor cripto atualiza a cada **60 s**. Sugestão: a 11 aceita uma prop `intervalo` (padrão "30 s") e a 09 passa "60 s".
