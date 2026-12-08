@@ -70,6 +70,12 @@ export function pvp(cotacao: Talvez, vpa: Talvez): number | null {
   return cotacao / vpa;
 }
 
+/** P/L: `cotação ÷ lpa`. `null` com LPA ≤ 0 (prejuízo: P/L não tem sentido). */
+export function pl(cotacao: Talvez, lpa: Talvez): number | null {
+  if (!ok(cotacao) || !positivo(lpa)) return null;
+  return cotacao / lpa;
+}
+
 export type StatusTeto = "Margem positiva" | "Sem margem";
 
 /** Texto do selo: margem > 0 é "Margem positiva"; zero, negativa ou sem dado, "Sem margem". */
@@ -87,8 +93,10 @@ export type DadosNota = {
   dpa_12m: Talvez;
   /** Anos com pagamento, dos últimos 10. */
   anos_dividendos: Talvez;
-  /** Volatilidade anualizada, em % (como no banco: 28 = 28%). */
+  /** Volatilidade anualizada, em % (como no banco: 28 = 28%). Usada só sem `resiliencia`. */
   volatilidade_1a: Talvez;
+  /** Nota de Resiliência a crises (0–100, `fundamentos.resiliencia`). Opcional. */
+  resiliencia?: Talvez;
 };
 
 /** Cada parte vai de 0 a 100; `total` é a média ponderada, arredondada. */
@@ -105,7 +113,8 @@ export type NotaComparador = {
  * - preço (35%): margem do Bazin a 6%; −30% → 0, +30% → 100 (sem dividendo → 0)
  * - renda (20%): DY 0% → 0, 12% → 100
  * - dividendo (20%): anos_dividendos × 10
- * - resiliência (25%): volatilidade 60% → 0, 15% → 100
+ * - resiliência (25%): a nota de Resiliência a crises quando existe;
+ *   sem ela, a volatilidade (60% → 0, 15% → 100)
  *
  * Dado faltando conta 0 naquela parte.
  */
@@ -119,7 +128,11 @@ export function notaComparador(dados: DadosNota): NotaComparador {
   const dividendo = ok(dados.anos_dividendos) ? limitar(dados.anos_dividendos * 10, 0, 100) : 0;
 
   const vol = dados.volatilidade_1a;
-  const resiliencia = ok(vol) ? limitar(((60 - vol) / 45) * 100, 0, 100) : 0;
+  const resiliencia = ok(dados.resiliencia)
+    ? limitar(dados.resiliencia, 0, 100)
+    : ok(vol)
+      ? limitar(((60 - vol) / 45) * 100, 0, 100)
+      : 0;
 
   const total = Math.round(
     preco * PESOS_NOTA.preco +
