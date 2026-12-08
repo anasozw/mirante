@@ -1,15 +1,26 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmConstrucao } from "@/components/ui";
+import { Cabecalho } from "@/components/ui";
+import { PaginaAcao } from "@/components/teto/PaginaAcao";
+
+export async function generateMetadata({ params }: PageProps<"/acao/[ticker]">): Promise<Metadata> {
+  const { ticker } = await params;
+  return { title: decodeURIComponent(ticker).toUpperCase() };
+}
 
 async function Conteudo({ params }: { params: PageProps<"/acao/[ticker]">["params"] }) {
   const { ticker } = await params;
-  return <EmConstrucao titulo={decodeURIComponent(ticker).toUpperCase()} tarefa="05 (Ação)" />;
+  return <PaginaAcao ticker={decodeURIComponent(ticker).toUpperCase()} />;
 }
 
 export default function Acao({ params }: PageProps<"/acao/[ticker]">) {
   return (
-    <Suspense fallback={<EmConstrucao titulo="Ação" tarefa="05 (Ação)" />}>
-      <Conteudo params={params} />
-    </Suspense>
+    <section className="faixa">
+      <div className="miolo">
+        <Suspense fallback={<Cabecalho titulo="Ação" />}>
+          <Conteudo params={params} />
+        </Suspense>
+      </div>
+    </section>
   );
 }
