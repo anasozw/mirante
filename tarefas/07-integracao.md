@@ -110,3 +110,42 @@ Seed (`supabase/seed.sql` e `src/dados-exemplo/ativos.ts`, mantendo o teste que 
 
 ## Pronto quando
 Build, lint e testes passam; a migration 0002 e o seed estão escritos e commitados (a Ana aplica); as telas antigas funcionam com dados reais; `CLAUDE.md` tem a tabela da rodada 2. Commit e push.
+
+## Parte E — organizar a documentação para os agentes (`.agents/`)
+Faça depois das partes A a D. Objetivo: em vez de um `CLAUDE.md` enorme que todo agente lê inteiro, um **mapa curto** que manda cada agente ler só o que a tarefa dele precisa.
+
+1. Crie esta estrutura:
+```
+.agents/
+├── AGENT.md              porta de entrada (até ~80 linhas)
+├── architecture/
+│   ├── README.md         visão geral
+│   ├── mercado/README.md
+│   ├── cripto/README.md
+│   ├── acoes-teto/README.md
+│   ├── noticias/README.md
+│   └── calendario/README.md
+├── standards/
+│   ├── visual.md
+│   ├── codigo.md
+│   └── seguranca.md
+├── gitflow/README.md
+├── plans/venda.md
+└── skills/
+    ├── revisar-branch/SKILL.md
+    ├── fechar-tarefa/SKILL.md
+    └── nova-tarefa/SKILL.md
+```
+2. **`AGENT.md`**: o que é o Bullio (3 linhas); mapa do repositório (o que fica em `src/app`, `src/components`, `src/lib`, `src/types`, `coletores/`, `supabase/`, `public/`, `tarefas/`); **"O que ler antes de mexer"**: (1) sempre `architecture/README.md` e `standards/codigo.md`; (2) se mexer em tela, `standards/visual.md`; (3) **só** o README do módulo da tarefa, numa tabela "Vai mexer em… → Leia…"; a tabela de **pastas e donos** da rodada atual; o processo do `PENDENCIAS.md`; e "antes de dizer que terminou" (aponta para a skill `fechar-tarefa`).
+3. **`architecture/README.md`**: o caminho dos dados (fontes → coletores → Supabase → Realtime → telas), as tabelas e para que serve cada uma, e as decisões que valem para todos (ids e grupos dos ativos, DXY sem grupo, fonte de cada ativo, Selic e outros números em `indicadores`, Next 16 com Cache Components e `<Suspense>`, `historico` × `historico_diario`).
+4. **Um README por módulo** (`mercado`, `cripto`, `acoes-teto`, `noticias`, `calendario`): o que existe hoje, arquivos principais, tabelas que lê e escreve, o coletor e seus intervalos, decisões e **armadilhas conhecidas** (ex.: símbolo do minério no Yahoo, LPA baixo da Vale é dado real, vírgula da `.num`). Escreva a partir do código e dos commits, não de memória.
+5. **`standards/`**: `visual.md` recebe todas as regras de visual do `CLAUDE.md` atual (marca preto e dourado, realce, selos, verde/vermelho só para preço, `.num`, menu lateral, `.faixa`/`.miolo`, `ResizeObserver`, sem navegação própria, componentes de `src/components/ui/`); `codigo.md` (TypeScript estrito, formatação com `formato.ts`, tipos só em `src/types/`, dados de exemplo marcados, testes com Vitest, `hora()`/`dataBr()`); `seguranca.md` (chaves só no `.env.local`, chave secreta só no servidor e nos coletores, nunca no navegador nem em log).
+6. **`gitflow/README.md`**: uma branch por tarefa (`tarefa-NN-nome`), um worktree por branch no Orca, commit só na própria branch, merge na `main` pela integração na ordem combinada, push depois de testes/lint/build, `PENDENCIAS.md` para pedidos entre donos.
+7. **`plans/venda.md`**: plano de produto para venda, com estes pontos em aberto: (a) **CVM**: análise de valores mobiliários específicos é atividade privativa de analista credenciado (Resolução CVM 20); o Bullio se apresenta como ferramenta de cálculo com parâmetros escolhidos pelo usuário, e textos como "Margem positiva" e notas 0–100 precisam ser revistos com um advogado antes de cobrar; (b) **licença dos dados**: brapi exige plano pago (Startup ou Pro) para uso comercial; CoinGecko só tem licença comercial a partir do plano Basic; a biblioteca do Yahoo não é API oficial e deve ser trocada antes de vender; (c) **Kiwify**: pagamento pela Kiwify e liberação de acesso por webhook, o que depende de login (rodada 3); (d) **lista de espera** antes do lançamento.
+8. **Skills** (formato do Claude Code: pasta com `SKILL.md` que começa com `---` + `name:` + `description:` + `---`):
+   - `revisar-branch`: dado o nome de uma branch, comparar com a `main` (`git diff --stat main...branch`), conferir se só mexeu nas pastas do dono, rodar testes, lint e build, conferir `PENDENCIAS.md`, dados de exemplo marcados e regras de `standards/`; responder com uma tabela "ok / problema" e se pode juntar.
+   - `fechar-tarefa`: o checklist antes de dizer que terminou (build, lint, testes, README do módulo atualizado, pendências anotadas, resumo "o que fiz / o que falta / como testar") e o commit.
+   - `nova-tarefa`: como escrever um arquivo em `tarefas/` (objetivo, pastas do dono, o que fazer, "pronto quando").
+   Para o Claude Code achar as skills, crie o link `.claude/skills` → `../.agents/skills` (link simbólico relativo) e confira que `/revisar-branch` aparece.
+9. **`CLAUDE.md`** fica curto: uma linha dizendo que as instruções estão em `.agents/AGENT.md` e a importação `@.agents/AGENT.md`. Antes de apagar o conteúdo antigo, confira regra por regra que **todas** foram para algum arquivo de `.agents/`; nada pode se perder.
+10. Nas tarefas 08 a 13, troque "Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`" por "Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo" e acrescente no "Pronto quando": "README do seu módulo em `.agents/architecture/` atualizado".

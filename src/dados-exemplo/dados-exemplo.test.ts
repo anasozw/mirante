@@ -2,8 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  FIM_DIARIO_EXEMPLO,
+  IDS_HISTORICO_DIARIO_EXEMPLO,
   REFERENCIA_EXEMPLO,
   ativosExemplo,
+  criptoDetalhesExemplo,
+  criptosTop50Exemplo,
+  historicoDiarioExemplo,
+  medoGananciaHistoricoExemplo,
   cotacoesExemplo,
   dividendosExemplo,
   fundamentosExemplo,
@@ -35,7 +41,10 @@ describe("dados de exemplo", () => {
         fonte: m[7],
       }),
     );
-    expect(doSeed).toEqual(ativosExemplo);
+    // o seed só tem as colunas da 0001; logo_url, rank e adicionado_por_usuario vêm dos coletores
+    expect(doSeed).toEqual(
+      ativosExemplo.map(({ id, nome, tipo, grupo, casas, ordem, fonte }) => ({ id, nome, tipo, grupo, casas, ordem, fonte })),
+    );
   });
 
   it("tem os ativos do protótipo", () => {
@@ -103,5 +112,100 @@ describe("dados de exemplo", () => {
       expect(idade).toBeLessThan(24 * 3_600_000);
       for (const a of n.ativos ?? []) expect(ids.has(a)).toBe(true);
     }
+  });
+
+  it("índices novos da rodada 2 e Nasdaq Composite", () => {
+    for (const id of ["RUT", "GSPTSE", "SZSE", "BSESN"]) expect(ids.has(id)).toBe(true);
+    expect(ativosExemplo.find((a) => a.id === "IXIC")?.nome).toBe("Nasdaq Composite");
+  });
+});
+
+describe("dados de exemplo da rodada 2", () => {
+  const preco = new Map(cotacoesExemplo.map((c) => [c.ativo_id, c.preco]));
+
+  it("histórico diário: cartões do Panorama, ações e 5 maiores criptos", () => {
+    const acoes = ativosExemplo.filter((a) => a.tipo === "acao").map((a) => a.id);
+    expect(IDS_HISTORICO_DIARIO_EXEMPLO).toEqual(
+      expect.arrayContaining([...CARTOES_PANORAMA, ...acoes, "BTC", "ETH", "XRP", "SOL", "BNB"]),
+    );
+    expect(IDS_HISTORICO_DIARIO_EXEMPLO).not.toContain("DOGE");
+    expect(historicoDiarioExemplo("DOGE")).toEqual([]);
+  });
+
+  it("histórico diário: 2 anos, datas em ordem, termina no preço atual", () => {
+    for (const id of IDS_HISTORICO_DIARIO_EXEMPLO) {
+      const s = historicoDiarioExemplo(id);
+      expect(s.at(-1)).toEqual({ ativo_id: id, data: FIM_DIARIO_EXEMPLO, fechamento: preco.get(id) });
+      const datas = s.map((p) => p.data);
+      expect(datas).toEqual([...datas].sort());
+      expect(new Set(datas).size).toBe(datas.length);
+      expect(datas[0] <= "2024-12-05").toBe(true);
+      expect(s.every((p) => p.fechamento > 0)).toBe(true);
+    }
+    // cripto todo dia; o resto só em dias úteis
+    expect(historicoDiarioExemplo("BTC").length).toBe(731);
+    const ibov = historicoDiarioExemplo("IBOV");
+    expect(ibov.every((p) => ![0, 6].includes(new Date(`${p.data}T00:00:00Z`).getUTCDay()))).toBe(true);
+  });
+
+  it("histórico diário é sempre o mesmo (servidor e navegador batem)", () => {
+    expect(historicoDiarioExemplo("PETR4")).toEqual(historicoDiarioExemplo("PETR4"));
+  });
+
+  it("cotações têm os campos novos; var_1h só em cripto", () => {
+    for (const c of cotacoesExemplo) {
+      const cripto = ativosExemplo.find((a) => a.id === c.ativo_id)?.tipo === "cripto";
+      expect(c.var_30d).not.toBeNull();
+      expect(c.var_1a).not.toBeNull();
+      expect(c.var_1h === null).toBe(!cripto);
+    }
+  });
+
+  it("detalhes das 12 criptos do seed", () => {
+    const criptos = ativosExemplo.filter((a) => a.tipo === "cripto").map((a) => a.id);
+    expect(criptoDetalhesExemplo.map((d) => d.ativo_id)).toEqual(criptos);
+    const btc = criptoDetalhesExemplo[0];
+    expect(btc.oferta_max).toBe(21_000_000);
+    expect(btc.fdv).toBe(96300 * 21_000_000);
+    expect(criptoDetalhesExemplo.every((d) => d.descricao?.includes("exemplo"))).toBe(true);
+  });
+
+  it("medo e ganância: 30 dias seguidos, termina no valor de hoje", () => {
+    const h = medoGananciaHistoricoExemplo();
+    expect(h).toHaveLength(30);
+    expect(h.at(-1)).toEqual({ chave: "medo_ganancia", data: FIM_DIARIO_EXEMPLO, valor: 38 });
+    expect(h.every((p) => p.valor >= 0 && p.valor <= 100)).toBe(true);
+  });
+
+  it("Top 50: criptos do rank 13 a 50, fora do seed", () => {
+    const { ativos, cotacoes } = criptosTop50Exemplo;
+    expect(ativos.map((a) => a.rank)).toEqual(Array.from({ length: 38 }, (_, i) => 13 + i));
+    for (const a of ativos) expect(ids.has(a.id)).toBe(false);
+    expect(new Set(ativos.map((a) => a.id)).size).toBe(38);
+    expect(cotacoes.map((c) => c.ativo_id)).toEqual(ativos.map((a) => a.id));
+    // as 12 do seed têm rank 1 a 12
+    expect(ativosExemplo.filter((a) => a.tipo === "cripto").map((a) => a.rank)).toEqual(
+      Array.from({ length: 12 }, (_, i) => i + 1),
+    );
+  });
+
+  it("fundamentos têm os campos da página da ação e a Resiliência", () => {
+    for (const f of fundamentosExemplo) {
+      expect(f.roe).not.toBeNull();
+      expect(f.valor_mercado).toBeGreaterThan(0);
+      expect(f.resiliencia).toBeGreaterThanOrEqual(0);
+      expect(f.resiliencia).toBeLessThanOrEqual(100);
+      expect(Object.keys(f.resiliencia_partes ?? {}).sort()).toEqual(
+        ["cobertura_juros", "dividendo_estresse", "endividamento", "estabilidade_lucro", "liquidez"],
+      );
+    }
+  });
+
+  it("notícias têm os campos novos, com exemplos de outras fontes e de tradução", () => {
+    const n = noticiasExemplo();
+    expect(n.every((x) => Array.isArray(x.outras_fontes) && x.regiao.length > 0)).toBe(true);
+    expect(n.some((x) => x.outras_fontes.length > 0)).toBe(true);
+    const traduzida = n.find((x) => x.titulo_original !== null);
+    expect(traduzida?.idioma).toBe("en");
   });
 });

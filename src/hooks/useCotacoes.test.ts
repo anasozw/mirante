@@ -9,6 +9,10 @@ const cot = (ativo_id: string, preco: number): Cotacao => ({
   var_dia: 0,
   var_7d: null,
   valor_mercado: null,
+  var_1h: null,
+  var_30d: null,
+  var_1a: null,
+  volume_24h: null,
   atualizado_em: "2026-12-04T18:00:00Z",
 });
 

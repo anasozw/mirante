@@ -3,6 +3,7 @@ import { noticiasExemplo, REFERENCIA_EXEMPLO } from "@/dados-exemplo";
 import type { Noticia } from "@/types";
 import { FILTROS_INICIAIS, filtrarNoticias } from "./filtrar";
 import { TEMAS_NOTICIA as TEMAS, rotuloTema } from "@/types/rotulos";
+import { nomesDasFontes } from "./temas";
 import { dentroDaJanela, ordenar } from "./useNoticias";
 
 const lista = noticiasExemplo();
@@ -57,5 +58,22 @@ describe("temas", () => {
     expect(rotuloTema("cambio")).toBe("Câmbio");
     expect(rotuloTema("outro")).toBe("outro");
     expect(rotuloTema(null)).toBeNull();
+  });
+});
+
+describe("nomesDasFontes", () => {
+  it("portal principal e os outros", () => {
+    expect(nomesDasFontes({ fonte: "InfoMoney", outras_fontes: [{ fonte: "g1", url: "https://g1.invalid" }] })).toBe(
+      "InfoMoney · g1",
+    );
+  });
+  it("sem a coluna (antes da migration 0002)", () => {
+    const antiga = { fonte: "InfoMoney · g1" } as Pick<Noticia, "fonte" | "outras_fontes">;
+    expect(nomesDasFontes(antiga)).toBe("InfoMoney · g1");
+  });
+  it("a busca acha pelo nome de outro portal", () => {
+    const n = noticiasExemplo().find((x) => x.outras_fontes.length > 0)!;
+    const achadas = filtrarNoticias(noticiasExemplo(), { ...FILTROS_INICIAIS, busca: n.outras_fontes[0].fonte });
+    expect(achadas.map((x) => x.id)).toContain(n.id);
   });
 });

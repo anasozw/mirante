@@ -1,6 +1,6 @@
 # 09 — Panorama cripto v2
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `src/app/cripto/page.tsx` e `src/components/cripto/`. A tarefa 08 está, em paralelo, fazendo o coletor que enche as tabelas que esta tela lê; até lá, use os dados de exemplo da Integração.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `src/app/cripto/page.tsx` e `src/components/cripto/`. A tarefa 08 está, em paralelo, fazendo o coletor que enche as tabelas que esta tela lê; até lá, use os dados de exemplo da Integração.
 
 ## Objetivo
 Quem abre `/cripto` entende em 5 segundos se o mercado cripto está bem ou mal, e por quê.
@@ -18,4 +18,4 @@ Quem abre `/cripto` entende em 5 segundos se o mercado cripto está bem ou mal, 
 5. Densidade: no notebook (1280×800) os cartões do topo e os das 5 maiores aparecem sem rolar.
 
 ## Pronto quando
-A tela funciona com dados de exemplo e com os reais da 08 (quando houver), em 360/768/1280, claro e escuro, sem erro no console; as bolhas não se sobrepõem com Top 100. Build, lint e testes passam. Commit na sua branch.
+A tela funciona com dados de exemplo e com os reais da 08 (quando houver), em 360/768/1280, claro e escuro, sem erro no console; as bolhas não se sobrepõem com Top 100. Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

@@ -1,6 +1,6 @@
 # 12 — Notícias v2
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `coletores/noticias/`, `src/app/noticias/` e `src/components/noticias/`.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `coletores/noticias/`, `src/app/noticias/` e `src/components/noticias/`.
 
 ## Objetivo
 Notícias do mundo que mexem com o mercado brasileiro, não só de portais brasileiros, sem repetição e fáceis de filtrar.
@@ -15,4 +15,4 @@ Notícias do mundo que mexem com o mercado brasileiro, não só de portais brasi
 7. Rever a regra "Banco Central = impacto alto": só alto quando a notícia fala de juros, câmbio ou inflação (Copom, Selic, intervenção no câmbio); "BC liquida fintech" vira médio. Testes com títulos reais.
 
 ## Pronto quando
-A tela mostra notícias brasileiras e internacionais, com filtros de região, tema e impacto, sem duplicadas, com dados reais e de exemplo. Build, lint e testes passam. Commit na sua branch.
+A tela mostra notícias brasileiras e internacionais, com filtros de região, tema e impacto, sem duplicadas, com dados reais e de exemplo. Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

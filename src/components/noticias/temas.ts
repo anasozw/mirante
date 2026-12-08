@@ -5,8 +5,18 @@
  * Sem `@/` aqui: o coletor (`coletores/noticias/`) importa `SEPARADOR_FONTES` daqui.
  */
 
+import type { Noticia } from "../../types/banco";
+
 export type { TemaNoticia } from "../../types/banco";
 export { ROTULO_TEMA, TEMAS_NOTICIA as TEMAS, eTema, rotuloTema } from "../../types/rotulos";
 
-/** Separador das fontes quando a mesma notícia veio de vários portais (ver `coletores/noticias/agrupar.ts`). */
+/** Separador dos nomes dos portais na tela, e em `fonte` nas notícias gravadas antes da coluna `outras_fontes`. */
 export const SEPARADOR_FONTES = " · ";
+
+/**
+ * Portal principal e os outros que deram o mesmo fato ("InfoMoney · g1").
+ * `outras_fontes` pode faltar antes da migration 0002.
+ */
+export function nomesDasFontes(n: Pick<Noticia, "fonte" | "outras_fontes">): string {
+  return [n.fonte, ...(n.outras_fontes ?? []).map((o) => o.fonte)].join(SEPARADOR_FONTES);
+}

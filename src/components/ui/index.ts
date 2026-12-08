@@ -9,3 +9,7 @@ export { Selo } from "./Selo";
 export { Segmentado, type OpcaoSegmentado } from "./Segmentado";
 export { Tabela, type Coluna, type Ordenacao } from "./Tabela";
 export { Variacao } from "./Variacao";
+export { GraficoLinha, type PontoGrafico } from "./GraficoLinha";
+export { pontosDiarios, pontosHistorico, variacaoIntervalo } from "./grafico";
+export { LogoAtivo } from "./LogoAtivo";
+export { Medidor } from "./Medidor";

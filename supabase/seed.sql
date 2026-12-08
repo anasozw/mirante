@@ -1,5 +1,6 @@
 -- Bullio · lista de ativos (a mesma de src/dados-exemplo/ativos.ts)
--- Rode depois da migration. Pode rodar de novo: atualiza o que já existe.
+-- Rode depois das migrations. Pode rodar de novo: atualiza o que já existe.
+-- logo_url, rank e adicionado_por_usuario (0002) ficam de fora: os coletores preenchem.
 
 insert into ativos (id, nome, tipo, grupo, casas, ordem, fonte) values
   ('IBOV', 'Ibovespa', 'indice', 'americas', 2, 1, 'brapi'),
@@ -7,9 +8,11 @@ insert into ativos (id, nome, tipo, grupo, casas, ordem, fonte) values
   ('SMLL', 'Small Caps', 'indice', 'americas', 2, 3, 'brapi'),
   ('IBXL', 'IBrX 50', 'indice', 'americas', 2, 4, 'brapi'),
   ('SPX', 'S&P 500', 'indice', 'americas', 2, 5, 'yahoo'),
-  ('IXIC', 'Nasdaq', 'indice', 'americas', 2, 6, 'yahoo'),
+  ('IXIC', 'Nasdaq Composite', 'indice', 'americas', 2, 6, 'yahoo'),
   ('DJI', 'Dow Jones', 'indice', 'americas', 2, 7, 'yahoo'),
   ('VIX', 'VIX', 'indice', 'americas', 2, 8, 'yahoo'),
+  ('RUT', 'Russell 2000', 'indice', 'americas', 2, 9, 'yahoo'),
+  ('GSPTSE', 'S&P/TSX Composite', 'indice', 'americas', 2, 10, 'yahoo'),
   ('FTSE', 'FTSE 100', 'indice', 'europa', 2, 1, 'yahoo'),
   ('DAX', 'DAX', 'indice', 'europa', 2, 2, 'yahoo'),
   ('CAC40', 'CAC 40', 'indice', 'europa', 2, 3, 'yahoo'),
@@ -22,6 +25,8 @@ insert into ativos (id, nome, tipo, grupo, casas, ordem, fonte) values
   ('KOSPI', 'KOSPI', 'indice', 'asia', 2, 4, 'yahoo'),
   ('NIFTY50', 'Nifty 50', 'indice', 'asia', 2, 5, 'yahoo'),
   ('ASX200', 'S&P/ASX 200', 'indice', 'asia', 2, 6, 'yahoo'),
+  ('SZSE', 'Shenzhen Component', 'indice', 'asia', 2, 7, 'yahoo'),
+  ('BSESN', 'BSE Sensex', 'indice', 'asia', 2, 8, 'yahoo'),
   ('DXY', 'DXY', 'indice', null, 2, 1, 'yahoo'),
   ('USDBRL', 'USD/BRL', 'moeda', 'moedas', 4, 1, 'yahoo'),
   ('EURBRL', 'EUR/BRL', 'moeda', 'moedas', 4, 2, 'yahoo'),

@@ -9,7 +9,8 @@ import yahooTio1d from "./__fixtures__/yahoo-chart-tio-1d.json";
 import yahooTio1mo from "./__fixtures__/yahoo-chart-tio-1mo.json";
 import { mapearSelic, mapearSgs } from "./bcb";
 import { mapearBrapi } from "./brapi";
-import { mapearYahoo, mapearYahooBarras } from "./yahoo";
+import { ativosExemplo } from "../../src/dados-exemplo/ativos";
+import { mapearYahoo, mapearYahooBarras, simboloYahoo } from "./yahoo";
 
 // dia em que as fixtures foram salvas
 const DIA_FIXTURES = new Date("2026-12-04T16:30:00Z");
@@ -120,5 +121,21 @@ describe("SGS do Banco Central", () => {
   it("resposta vazia: null", () => {
     expect(mapearSgs([], "USDBRL")).toBeNull();
     expect(mapearSelic([])).toBeNull();
+  });
+});
+
+describe("simboloYahoo", () => {
+  it("B3: índices pelo mapa, ações e ETFs com .SA", () => {
+    expect(simboloYahoo("IBOV")).toBe("^BVSP");
+    expect(simboloYahoo("IBXL")).toBe("^IBX50");
+    expect(simboloYahoo("PETR4")).toBe("PETR4.SA");
+    expect(simboloYahoo("BOVA11")).toBe("BOVA11.SA");
+    expect(simboloYahoo("SPX")).toBe("^GSPC");
+    expect(simboloYahoo("XYZ")).toBeUndefined();
+  });
+
+  it("todo ativo do seed do coletor de mercado tem símbolo no Yahoo (B3 inclusive)", () => {
+    const doMercado = ativosExemplo.filter((a) => a.fonte === "yahoo" || a.fonte === "brapi");
+    expect(doMercado.filter((a) => !simboloYahoo(a.id)).map((a) => a.id)).toEqual([]);
   });
 });

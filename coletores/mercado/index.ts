@@ -15,7 +15,13 @@ const HORA = 60 * MINUTO;
 const intervaloMs = variavelNumero("MERCADO_INTERVALO_MS", 30_000);
 const b3ForaPregaoMs = variavelNumero("MERCADO_B3_FORA_PREGAO_MS", 10 * MINUTO);
 const historicoMs = variavelNumero("MERCADO_HISTORICO_MS", 5 * MINUTO);
-const tokenBrapi = exigirVariavel("BRAPI_TOKEN");
+/**
+ * De onde vêm as cotações da B3 (ativos com `fonte = 'brapi'`): `yahoo` (padrão, grátis,
+ * ~15 min de atraso) ou `brapi` (precisa de plano que aceite vários tickers por requisição).
+ */
+const fonteB3 = process.env.MERCADO_FONTE_B3?.trim() === "brapi" ? "brapi" : "yahoo";
+const tokenBrapi = fonteB3 === "brapi" ? exigirVariavel("BRAPI_TOKEN") : "";
+logar("mercado", `cotações da B3 pelo ${fonteB3 === "brapi" ? "brapi" : "Yahoo"} (MERCADO_FONTE_B3)`);
 
 const banco = bancoMercado(supabaseServico());
 
@@ -24,7 +30,7 @@ const coletor = new ColetorMercado(
     carregarAtivos: banco.carregarAtivos,
     carregarUltimos: banco.carregarUltimos,
     buscar: {
-      brapi: (ids) => buscarBrapi(ids, tokenBrapi),
+      brapi: (ids) => (fonteB3 === "brapi" ? buscarBrapi(ids, tokenBrapi) : buscarYahoo(ids)),
       yahoo: (ids) => buscarYahoo(ids),
       bcb: (ids) => buscarBcb(ids),
     },

@@ -1,6 +1,6 @@
 # 13 — Calendário de proventos
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `src/app/calendario/` e `src/components/calendario/`.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `src/app/calendario/` e `src/components/calendario/`.
 
 ## Objetivo
 Ver de um jeito simples quando cada ação paga e quanto, a partir da tabela `dividendos` (já tem milhares de linhas).
@@ -14,4 +14,4 @@ Ver de um jeito simples quando cada ação paga e quanto, a partir da tabela `di
 6. Dados de exemplo quando não houver Supabase.
 
 ## Pronto quando
-O calendário mostra os proventos reais do mês atual e dos próximos, em 360/768/1280, claro e escuro. Build, lint e testes passam. Commit na sua branch.
+O calendário mostra os proventos reais do mês atual e dos próximos, em 360/768/1280, claro e escuro. Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

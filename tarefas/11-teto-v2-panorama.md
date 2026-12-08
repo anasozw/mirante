@@ -1,6 +1,6 @@
 # 11 — Preço-teto v2 e Panorama
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `coletores/mercado/`, `src/app/page.tsx`, `src/components/panorama/`, `src/app/teto/`, `src/app/comparar/`, `src/components/teto/`, `src/app/api/ativos/` e `src/hooks/useCotacoes.ts`.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `coletores/mercado/`, `src/app/page.tsx`, `src/components/panorama/`, `src/app/teto/`, `src/app/comparar/`, `src/components/teto/`, `src/app/api/ativos/` e `src/hooks/useCotacoes.ts`.
 
 ## Panorama (`/`)
 1. Os índices novos do seed (Russell 2000, S&P/TSX, Shenzhen, BSE Sensex): mapear os símbolos no Yahoo em `coletores/mercado/`.
@@ -18,4 +18,4 @@ Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `coletores/mercado/`
 6. **Comparar**: logos nos cartões e as mesmas colunas novas como linhas extras.
 
 ## Pronto quando
-Panorama com os índices novos, bandeiras e gráfico ao clicar; Preço-teto com colunas, filtros e "Nova ação" funcionando com dados reais (teste adicionando `EGIE3`). Build, lint e testes passam. Commit na sua branch.
+Panorama com os índices novos, bandeiras e gráfico ao clicar; Preço-teto com colunas, filtros e "Nova ação" funcionando com dados reais (teste adicionando `EGIE3`). Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

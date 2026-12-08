@@ -9,25 +9,31 @@ O que precisa, em qual arquivo, e por quê.
 
 ---
 
-## [04 → 06] Lista de notícias reutilizável
+## [04 → 06] Lista de notícias reutilizável — **resolvida pela Integração**
 A tarefa 04 tem a própria lista de notícias na Cripto ("Por que o cripto está assim", em `src/components/cripto/`), porque a 06 ainda não existe. Depois que a 06 terminar, ela pode oferecer em `src/components/noticias/` um componente de lista reutilizável (com barrinhas de impacto, fonte, "há X min" e chips de ativos), com filtro por tema e limite de itens. Aí a Integração (07) troca a lista da Cripto por ele. Até lá, as duas listas devem ter o mesmo visual (o do protótipo).
 
-## [06] Coluna para as outras fontes da mesma notícia
+> Feito (07): "Por que o cripto está assim" usa `<NoticiasRecentes tema="cripto" limite={5} variacoes={...} />`; `NoticiasCripto.tsx` e `useNoticiasCripto.ts` foram apagados.
+
+## [06] Coluna para as outras fontes da mesma notícia — **resolvida pela Integração**
 Quando o mesmo fato vem de vários portais, o coletor guarda uma notícia só e junta as fontes em `noticias.fonte`, separadas por " · " (ex.: "InfoMoney · Money Times"). A url guardada é só a do primeiro portal. Se quiserem guardar o link de cada portal, a Fundação pode criar `outras_fontes jsonb default '[]'` (lista de `{ fonte, url }`) em `supabase/migrations/` e em `src/types/banco.ts`. Aí a 06 (ou a 07) troca `juntarFonte` em `coletores/noticias/agrupar.ts`.
+
+> Feito (07): coluna `outras_fontes jsonb not null default '[]'` na `0002_rodada2.sql` e em `banco.ts`. `juntarFonte(principal, outras, { fonte, url })` guarda cada portal com o link; `fonte`/`url` ficam com o portal que deu primeiro. As notícias antigas (portais juntados em `fonte`) continuam valendo. A tela mostra os nomes com `nomesDasFontes()`. **O coletor de notícias só roda depois que a migration 0002 for aplicada.**
 
 ## [06] Temas das notícias em `src/types/rotulos.ts` — **resolvida pela Fundação**
 Os temas (`juros`, `cambio`, `commodities`, `empresas`, `cripto`, `politica`) e os rótulos ("Política econômica"...) estão em `src/components/noticias/temas.ts`, que o coletor também importa. O certo seria a Fundação ter `TemaNoticia` em `src/types/banco.ts` e `ROTULO_TEMA` em `src/types/rotulos.ts`, ao lado de `ROTULO_IMPACTO`. Depois disso, `temas.ts` só reexporta.
 
 > Feito: `TemaNoticia` em `src/types/banco.ts`; `TEMAS_NOTICIA`, `ROTULO_TEMA`, `eTema` e `rotuloTema` em `src/types/rotulos.ts`. Os componentes de `src/components/noticias/` e `coletores/noticias/classificar.ts` importam de lá; `temas.ts` só reexporta (e guarda `SEPARADOR_FONTES`).
 
-## [06 → 07] Lista de notícias reutilizável pronta (resposta ao pedido 04 → 06)
+## [06 → 07] Lista de notícias reutilizável pronta (resposta ao pedido 04 → 06) — **resolvida pela Integração**
 `src/components/noticias/` agora exporta:
 - `<NoticiasRecentes tema="cripto" limite={5} variacoes={{ BTC: 1.2 }} />`: lista ao vivo (Realtime), sem filtros, no visual do protótipo; `variacoes` mostra a variação no chip do ativo, como na Cripto.
 - `<ListaNoticias noticias agora />`: só a lista, para quem já tem os dados.
 - `useNoticias({ tema, limite })`: os dados, com Realtime e dados de exemplo.
 A Integração pode trocar a lista de "Por que o cripto está assim" por `NoticiasRecentes`.
 
-## [05 → 03] Assinaturas de `src/lib/teto.ts` usadas pelas telas
+> Feito (07): trocada (ver o pedido 04 → 06).
+
+## [05 → 03] Assinaturas de `src/lib/teto.ts` usadas pelas telas — **resolvida**
 As telas da 05 importam `@/lib/teto`, que ainda não existe; sem ele o `npm run build` falha (a 05 foi testada com um arquivo provisório, fora do commit). Todas as chamadas estão num só arquivo, `src/components/teto/calculos.ts`; se a 03 escolher outra forma, a Integração (07) ajusta só ali. A 05 chama assim (rendimento, margem e DY em **fração**: 0,06 = 6%):
 - `bazin(dpa: number, rendimento: number): number | null` → `bazin(2.2, 0.06) ≈ 36,67`
 - `graham(lpa: number, vpa: number): number | null`
@@ -37,8 +43,12 @@ As telas da 05 importam `@/lib/teto`, que ainda não existe; sem ele o `npm run 
 - `status(margem: number | null)` → `'Margem positiva' | 'Sem margem'`
 Retornar `NaN` em vez de `null` também funciona (a 05 trata os dois).
 
+> Feito (03/07): `teto.ts` da 03 tem essas assinaturas, com as mesmas unidades (fração). Conferido no merge: build passa e Bazin, Graham e margem de PETR4, BBAS3 e TAEE11 na tela batem com a conta feita fora.
+
 ## [05 → 00/03] Histórico de 1 ano para o gráfico da página da ação
 `/acao/[ticker]` mostra o preço do último ano × teto, mas `historico` guarda só 24 h. Hoje a tela lê o que houver em `historico` (até 2000 pontos do último ano) e, no modo exemplo, usa uma série inventada marcada como exemplo. Para dados reais, falta guardar um fechamento por dia das ações por 1 ano (outra tabela, ex. `historico_diario`, ou não apagar 1 ponto por dia de `historico`), preenchida pelo coletor de fundamentos ou de mercado.
+
+> Em parte (07): a tabela `historico_diario` existe na `0002_rodada2.sql` e tem dados de exemplo de 2 anos (`historicoDiarioExemplo`). Falta o coletor preencher (tarefa 10 para a B3) e a tela usar (tarefa 10).
 
 ## [05 → 00] Classe `.num` espaça a vírgula — **resolvida pela Fundação**
 Com a Schibsted Grotesk, `font-variant-numeric: tabular-nums` (`.num` em `globals.css`) deixa a vírgula larga: "R$ 36 , 67". Nas telas da 05 os números grandes soltos não usam `.num`; nas tabelas continua. Talvez valer trocar por `font-feature-settings` só dos dígitos, ou aceitar.
@@ -55,3 +65,13 @@ MERCADO_HISTORICO_MS=
 ```
 
 > Feito: as três variáveis estão no `.env.example`, na parte dos coletores.
+
+## [07 → 10, 11] brapi no plano grátis
+O teste do plano Pro da brapi acabou em 08/12/2026. No plano grátis (e sem token) a brapi só responde **PETR4, VALE3, ITUB4 e MGLU3**, sem módulos (sem VPA), e só **1 ticker por requisição**; as outras ações dão HTTP 403. Hoje o coletor de fundamentos atualiza 4 das 12 ações (as outras ficam com os dados de 08/12/2026, nada é apagado).
+- **10**: os módulos de balanço/DRE, os logos e os 5 anos de `historico_diario` da B3 pela brapi não vão funcionar sem plano pago. Antes de começar, confira com a Ana se haverá plano; senão, `historico_diario` da B3 pode vir do Yahoo (`PETR4.SA`, `^BVSP`, ver `simboloYahoo()` em `coletores/mercado/yahoo.ts`; é pasta da 11, então copie a ideia ou peça aqui).
+- **10**: MGLU3 está com `volatilidade_1a` ≈ 170% no banco (provável grupamento sem ajuste no preço). Conferir antes de usar na Resiliência.
+- **11**: a validação de ticker da "Nova ação" na brapi só aceita os 4 tickers acima no plano grátis. As cotações da B3 já vêm do Yahoo (`MERCADO_FONTE_B3`, padrão `yahoo`).
+
+## [07] Migration 0002 e seed para aplicar (Ana)
+`supabase/migrations/0002_rodada2.sql` e o `supabase/seed.sql` novo (RUT, GSPTSE, SZSE, BSESN; IXIC = "Nasdaq Composite") estão commitados e **ainda não foram aplicados** no Supabase. Até lá, o coletor de notícias falha a cada rodada ("column noticias.outras_fontes does not exist") e os 4 índices novos não aparecem.
+

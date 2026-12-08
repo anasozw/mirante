@@ -1,13 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
 import { Atualizado } from "@/components/panorama/Atualizado";
+import { NoticiasRecentes } from "@/components/noticias";
 import { useCotacoes, type FiltroCotacoes } from "@/hooks/useCotacoes";
 import { Bolhas } from "./Bolhas";
 import { MedoGanancia } from "./MedoGanancia";
-import { NoticiasCripto } from "./NoticiasCripto";
 import { TabelaCripto } from "./TabelaCripto";
 import { useIndicadores } from "./useIndicadores";
-import { useNoticiasCripto } from "./useNoticiasCripto";
 
 const FILTRO: FiltroCotacoes = { grupos: ["cripto"] };
 const INDICADORES = ["medo_ganancia", "dominancia_btc"] as const;
@@ -16,7 +16,11 @@ const INDICADORES = ["medo_ganancia", "dominancia_btc"] as const;
 export function PainelCripto() {
   const { itens, porId, atualizadoEm, exemplo, carregando, erro } = useCotacoes(FILTRO);
   const indicadores = useIndicadores(INDICADORES);
-  const noticias = useNoticiasCripto();
+  // variação 24 h de cada cripto, para os chips das notícias
+  const variacoes = useMemo(
+    () => Object.fromEntries([...porId].map(([id, v]) => [id, v.cotacao?.var_dia ?? null])),
+    [porId],
+  );
 
   return (
     <>
@@ -56,11 +60,11 @@ export function PainelCripto() {
           Notícias de cripto das últimas 24 h{exemplo && " · manchetes de exemplo"}
         </span>
       </div>
-      <NoticiasCripto
-        noticias={noticias.noticias}
-        agora={noticias.agora}
-        carregando={noticias.carregando}
-        cotacoes={porId}
+      <NoticiasRecentes
+        tema="cripto"
+        limite={5}
+        variacoes={variacoes}
+        vazio="Nenhuma notícia de cripto nas últimas 24 h."
       />
 
       <h2 className="mt-6 mb-3">Todas as criptos</h2>

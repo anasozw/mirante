@@ -1,6 +1,6 @@
 # 08 — Página da cripto e coletor cripto completo
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `coletores/cripto/`, `src/app/cripto/[id]/` e `src/components/cripto-moeda/`.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `coletores/cripto/`, `src/app/cripto/[id]/` e `src/components/cripto-moeda/`.
 
 ## Objetivo
 Uma página por moeda (ex.: `/cripto/BTC`) que responda "como está esse ativo e por quê", e um coletor que traga tudo o que as telas de cripto precisam (inclusive as da tarefa 09).
@@ -25,4 +25,4 @@ Uma página por moeda (ex.: `/cripto/BTC`) que responda "como está esse ativo e
 - Fora desta tarefa: "Entradas e saídas" das corretoras (os dados são pagos).
 
 ## Pronto quando
-O coletor enche as tabelas sem passar do limite da API; `/cripto/BTC`, `/cripto/ETH` e uma moeda do rank 40 funcionam com dados reais e de exemplo, em celular e desktop, claro e escuro. Build, lint e testes passam. Commit na sua branch.
+O coletor enche as tabelas sem passar do limite da API; `/cripto/BTC`, `/cripto/ETH` e uma moeda do rank 40 funcionam com dados reais e de exemplo, em celular e desktop, claro e escuro. Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

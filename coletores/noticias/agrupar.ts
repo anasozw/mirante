@@ -1,21 +1,29 @@
 /**
  * Junta notícias sobre o mesmo fato vindas de portais diferentes:
- * títulos muito parecidos publicados com até 6 h de diferença viram uma notícia só,
- * e as outras fontes ficam guardadas em `fonte` ("InfoMoney · Money Times").
+ * títulos muito parecidos publicados com até 6 h de diferença viram uma notícia só.
+ * `fonte` e `url` são do portal que deu primeiro; os outros ficam em
+ * `outras_fontes` (`[{ fonte, url }]`).
  */
-import type { NovaLinha } from "../../src/types/banco";
+import type { NovaLinha, OutraFonte } from "../../src/types/banco";
 import { SEPARADOR_FONTES } from "../../src/components/noticias/temas";
 import { normalizar, tickersB3 } from "./texto";
 
-export type Candidata = NovaLinha<"noticias"> & { fonte: string; publicada_em: string };
+export type Candidata = NovaLinha<"noticias"> & { fonte: string; publicada_em: string; outras_fontes: OutraFonte[] };
 
-export type Existente = { id: number; titulo: string; url: string; fonte: string; publicada_em: string };
+export type Existente = {
+  id: number;
+  titulo: string;
+  url: string;
+  fonte: string;
+  publicada_em: string;
+  outras_fontes: OutraFonte[];
+};
 
 export type ResultadoAgrupamento = {
-  /** Notícias novas para inserir (já com as fontes juntadas). */
+  /** Notícias novas para inserir (já com as outras fontes). */
   inserir: Candidata[];
   /** Notícias que já estão no banco e ganharam fontes. */
-  atualizar: { id: number; fonte: string }[];
+  atualizar: { id: number; outras_fontes: OutraFonte[] }[];
   /** Quantas eram repetidas (mesma url ou mesmo fato de outro portal). */
   repetidas: number;
 };
@@ -68,7 +76,10 @@ export function mesmoFato(a: ComData, b: ComData): boolean {
   return semelhanca(a.titulo, b.titulo) >= (temTicker ? LIMIAR_COM_TICKER : LIMIAR);
 }
 
-/** Lista de fontes guardada em `fonte`. */
+/**
+ * Nomes em `fonte`. Antes da coluna `outras_fontes`, o coletor juntava os portais aqui
+ * ("InfoMoney · Money Times"); as notícias gravadas assim continuam valendo.
+ */
 export function separarFontes(fonte: string): string[] {
   return fonte
     .split(SEPARADOR_FONTES)
@@ -76,11 +87,15 @@ export function separarFontes(fonte: string): string[] {
     .filter(Boolean);
 }
 
-/** Acrescenta uma fonte, sem repetir. Devolve `null` se ela já estava lá. */
-export function juntarFonte(fonte: string, nova: string): string | null {
-  const lista = separarFontes(fonte);
-  if (lista.includes(nova)) return null;
-  return [...lista, nova].join(SEPARADOR_FONTES);
+/**
+ * Acrescenta um portal às outras fontes de uma notícia, sem repetir
+ * (nem o portal principal, nem um que já está na lista).
+ * Devolve a lista nova, ou `null` se não mudou nada.
+ */
+export function juntarFonte(principal: string, outras: readonly OutraFonte[], nova: OutraFonte): OutraFonte[] | null {
+  if (separarFontes(principal).includes(nova.fonte)) return null;
+  if (outras.some((o) => o.fonte === nova.fonte || o.url === nova.url)) return null;
+  return [...outras, { fonte: nova.fonte, url: nova.url }];
 }
 
 /**
@@ -89,7 +104,8 @@ export function juntarFonte(fonte: string, nova: string): string | null {
  */
 export function agrupar(candidatas: readonly Candidata[], existentes: readonly Existente[]): ResultadoAgrupamento {
   const urls = new Set(existentes.map((e) => e.url));
-  const fontesExistentes = new Map(existentes.map((e) => [e.id, e.fonte]));
+  const outrasExistentes = new Map(existentes.map((e) => [e.id, e.outras_fontes ?? []]));
+  const mudaram = new Set<number>();
   const inserir: Candidata[] = [];
   // títulos de cada grupo novo (comparamos com todos, não só com a principal)
   const membros = new Map<Candidata, ComData[]>();
@@ -107,27 +123,28 @@ export function agrupar(candidatas: readonly Candidata[], existentes: readonly E
     const ja = existentes.find((e) => mesmoFato(e, c));
     if (ja) {
       repetidas++;
-      const fonte = juntarFonte(fontesExistentes.get(ja.id) ?? ja.fonte, c.fonte);
-      if (fonte) fontesExistentes.set(ja.id, fonte);
+      const outras = juntarFonte(ja.fonte, outrasExistentes.get(ja.id) ?? [], c);
+      if (outras) {
+        outrasExistentes.set(ja.id, outras);
+        mudaram.add(ja.id);
+      }
       continue;
     }
 
     const irma = inserir.find((n) => membros.get(n)!.some((m) => mesmoFato(m, c)));
     if (irma) {
       repetidas++;
-      irma.fonte = juntarFonte(irma.fonte, c.fonte) ?? irma.fonte;
+      irma.outras_fontes = juntarFonte(irma.fonte, irma.outras_fontes, c) ?? irma.outras_fontes;
       membros.get(irma)!.push(c);
       continue;
     }
 
-    const nova = { ...c };
+    const nova = { ...c, outras_fontes: [...c.outras_fontes] };
     inserir.push(nova);
     membros.set(nova, [c]);
   }
 
-  const atualizar = existentes
-    .filter((e) => fontesExistentes.get(e.id) !== e.fonte)
-    .map((e) => ({ id: e.id, fonte: fontesExistentes.get(e.id)! }));
+  const atualizar = [...mudaram].map((id) => ({ id, outras_fontes: outrasExistentes.get(id)! }));
 
   return { inserir, atualizar, repetidas };
 }

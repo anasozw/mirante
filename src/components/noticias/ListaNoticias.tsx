@@ -3,6 +3,7 @@ import { Selo, Variacao } from "@/components/ui";
 import { haQuanto } from "@/lib/formato";
 import type { Noticia } from "@/types";
 import { ImpactoBarras } from "./ImpactoBarras";
+import { nomesDasFontes } from "./temas";
 import { rotuloTema } from "@/types/rotulos";
 
 type Props = {
@@ -68,7 +69,7 @@ export function ListaNoticias({
                 )}
               </h3>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-mudo">
-                <span>{n.fonte}</span>
+                <span>{nomesDasFontes(n)}</span>
                 <time dateTime={n.publicada_em}>{agora === null ? "" : haQuanto(n.publicada_em, agora)}</time>
                 {tema && <span>{tema}</span>}
                 {(n.ativos ?? []).map((id) => (

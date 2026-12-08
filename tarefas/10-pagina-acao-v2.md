@@ -1,6 +1,6 @@
 # 10 — Página da ação v2 e Resiliência a crises
 
-Leia `PLANO.md`, `CLAUDE.md` e `PENDENCIAS.md`. Só mexa em `coletores/fundamentos/`, `src/lib/teto.ts`, `src/lib/resiliencia.ts`, `src/app/acao/` e `src/components/acao/`.
+Leia `.agents/AGENT.md` e o que ele mandar para o seu módulo. Só mexa em `coletores/fundamentos/`, `src/lib/teto.ts`, `src/lib/resiliencia.ts`, `src/app/acao/` e `src/components/acao/`.
 
 ## Objetivo
 A página `/acao/[ticker]` vira o lugar para entender uma empresa: quanto vale, quanto paga e **se aguenta uma crise**.
@@ -29,4 +29,4 @@ Mantenha o que já existe (cotação ao vivo, teto por modelo, gráfico, dividen
 5. Na nota do Comparador, a parte "resiliência" passa a usar a nota de resiliência quando existir (e a volatilidade quando não existir). Ajuste `notaComparador` em `src/lib/teto.ts` com testes, sem mudar a assinatura.
 
 ## Pronto quando
-`/acao/PETR4`, `/acao/ITUB4` (banco) e `/acao/MGLU3` (lucro negativo) funcionam com dados reais e de exemplo; os testes de `resiliencia.ts` cobrem os casos de borda. Build, lint e testes passam. Commit na sua branch.
+`/acao/PETR4`, `/acao/ITUB4` (banco) e `/acao/MGLU3` (lucro negativo) funcionam com dados reais e de exemplo; os testes de `resiliencia.ts` cobrem os casos de borda. Build, lint e testes passam. README do seu módulo em `.agents/architecture/` atualizado. Commit na sua branch.

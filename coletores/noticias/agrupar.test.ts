@@ -6,7 +6,7 @@ const T0 = Date.parse("2026-12-04T15:00:00Z");
 const em = (horas: number) => new Date(T0 + horas * H).toISOString();
 
 function cand(titulo: string, fonte: string, horas = 0, url = `https://${fonte.replace(/\W/g, "")}.invalid/${encodeURIComponent(titulo)}`): Candidata {
-  return { titulo, url, fonte, publicada_em: em(horas), impacto: "medio", tema: null, ativos: [] };
+  return { titulo, url, fonte, publicada_em: em(horas), impacto: "medio", tema: null, ativos: [], outras_fontes: [] };
 }
 
 describe("semelhanca", () => {
@@ -56,9 +56,14 @@ describe("mesmoFato", () => {
 });
 
 describe("fontes", () => {
-  it("junta sem repetir", () => {
-    expect(juntarFonte("InfoMoney", "g1")).toBe("InfoMoney · g1");
-    expect(juntarFonte("InfoMoney · g1", "g1")).toBeNull();
+  const g1 = { fonte: "g1", url: "https://g1.invalid/x" };
+  it("junta { fonte, url } sem repetir", () => {
+    expect(juntarFonte("InfoMoney", [], g1)).toEqual([g1]);
+    expect(juntarFonte("InfoMoney", [g1], { fonte: "g1", url: "https://g1.invalid/y" })).toBeNull();
+    expect(juntarFonte("InfoMoney", [], { fonte: "InfoMoney", url: "https://outra.invalid" })).toBeNull();
+  });
+  it("notícias antigas, com os portais juntados em `fonte`", () => {
+    expect(juntarFonte("InfoMoney · g1", [], g1)).toBeNull();
     expect(separarFontes("InfoMoney · g1 · Folha")).toEqual(["InfoMoney", "g1", "Folha"]);
   });
 });
@@ -66,7 +71,7 @@ describe("fontes", () => {
 describe("agrupar", () => {
   it("url já gravada não entra de novo", () => {
     const existentes: Existente[] = [
-      { id: 1, titulo: "Copom mantém a Selic", url: "https://a.invalid/1", fonte: "InfoMoney", publicada_em: em(0) },
+      { id: 1, titulo: "Copom mantém a Selic", url: "https://a.invalid/1", fonte: "InfoMoney", publicada_em: em(0), outras_fontes: [] },
     ];
     const r = agrupar([cand("Copom mantém a Selic", "InfoMoney", 0, "https://a.invalid/1")], existentes);
     expect(r.inserir).toEqual([]);
@@ -76,11 +81,19 @@ describe("agrupar", () => {
 
   it("mesmo fato de outro portal acrescenta a fonte na notícia gravada", () => {
     const existentes: Existente[] = [
-      { id: 7, titulo: "Copom mantém a Selic em 15%", url: "https://a.invalid/1", fonte: "InfoMoney", publicada_em: em(0) },
+      { id: 7, titulo: "Copom mantém a Selic em 15%", url: "https://a.invalid/1", fonte: "InfoMoney", publicada_em: em(0), outras_fontes: [] },
     ];
     const r = agrupar([cand("Copom mantém Selic em 15%", "g1", 1), cand("Copom mantém a Selic em 15%", "Folha", 2)], existentes);
     expect(r.inserir).toEqual([]);
-    expect(r.atualizar).toEqual([{ id: 7, fonte: "InfoMoney · g1 · Folha" }]);
+    expect(r.atualizar).toEqual([
+      {
+        id: 7,
+        outras_fontes: [
+          { fonte: "g1", url: "https://g1.invalid/Copom%20mant%C3%A9m%20Selic%20em%2015%25" },
+          { fonte: "Folha", url: "https://Folha.invalid/Copom%20mant%C3%A9m%20a%20Selic%20em%2015%25" },
+        ],
+      },
+    ]);
     expect(r.repetidas).toBe(2);
   });
 
@@ -96,9 +109,26 @@ describe("agrupar", () => {
     );
     expect(r.inserir).toHaveLength(2);
     const brava = r.inserir.find((n) => n.titulo.includes("BRAV3"))!;
-    expect(brava.fonte).toBe("Seu Dinheiro · InfoMoney · Money Times");
+    expect(brava.fonte).toBe("Seu Dinheiro");
+    expect(brava.outras_fontes.map((o) => o.fonte)).toEqual(["InfoMoney", "Money Times"]);
     expect(brava.publicada_em).toBe(em(0));
     expect(r.repetidas).toBe(2);
+  });
+
+  it("notícia gravada que já tem a fonte não é atualizada", () => {
+    const existentes: Existente[] = [
+      {
+        id: 3,
+        titulo: "Copom mantém a Selic em 15%",
+        url: "https://a.invalid/1",
+        fonte: "InfoMoney",
+        publicada_em: em(0),
+        outras_fontes: [{ fonte: "g1", url: "https://g1.invalid/velha" }],
+      },
+    ];
+    const r = agrupar([cand("Copom mantém Selic em 15%", "g1", 1)], existentes);
+    expect(r.atualizar).toEqual([]);
+    expect(r.repetidas).toBe(1);
   });
 
   it("não muda as candidatas recebidas", () => {
@@ -106,5 +136,6 @@ describe("agrupar", () => {
     const b = cand("Copom mantém a Selic", "g1", 1);
     agrupar([a, b], []);
     expect(a.fonte).toBe("InfoMoney");
+    expect(a.outras_fontes).toEqual([]);
   });
 });

@@ -3,10 +3,17 @@ import { numeroOuNull, variacao, type CotacaoFonte } from "./tipos";
 
 /** Ids do banco → símbolo no Yahoo Finance. */
 export const SIMBOLO_YAHOO: Record<string, string> = {
+  // B3 (quando MERCADO_FONTE_B3=yahoo, o padrão): índices; ações e ETFs usam "TICKER.SA"
+  IBOV: "^BVSP",
+  IFIX: "IFIX.SA",
+  SMLL: "SMLL.SA",
+  IBXL: "^IBX50",
   SPX: "^GSPC",
   IXIC: "^IXIC",
   DJI: "^DJI",
   VIX: "^VIX",
+  RUT: "^RUT",
+  GSPTSE: "^GSPTSE",
   FTSE: "^FTSE",
   DAX: "^GDAXI",
   CAC40: "^FCHI",
@@ -19,6 +26,8 @@ export const SIMBOLO_YAHOO: Record<string, string> = {
   KOSPI: "^KS11",
   NIFTY50: "^NSEI",
   ASX200: "^AXJO",
+  SZSE: "399001.SZ",
+  BSESN: "^BSESN",
   DXY: "DX-Y.NYB",
   USDBRL: "BRL=X",
   EURBRL: "EURBRL=X",
@@ -32,6 +41,11 @@ export const SIMBOLO_YAHOO: Record<string, string> = {
   MINERIO: "TIO=F",
   SOJA: "ZS=F",
 };
+
+/** Símbolo no Yahoo: o do mapa ou, para ação/ETF da B3 ("PETR4", "BOVA11"), "PETR4.SA". */
+export function simboloYahoo(id: string): string | undefined {
+  return SIMBOLO_YAHOO[id] ?? (/^[A-Z]{4}\d{1,2}$/.test(id) ? `${id}.SA` : undefined);
+}
 
 /** Trecho da resposta de `GET /v8/finance/chart/{símbolo}` que usamos. */
 export type RespostaYahoo = {
@@ -103,7 +117,7 @@ const CABECALHOS = { "User-Agent": "Mozilla/5.0 (compatible; bullio-coletor)" };
 const avisadosMetaVelho = new Set<string>();
 
 async function buscarUm(id: string): Promise<CotacaoFonte | null> {
-  const simbolo = SIMBOLO_YAHOO[id];
+  const simbolo = simboloYahoo(id);
   if (!simbolo) {
     logarAviso("mercado/yahoo", `sem símbolo do Yahoo para ${id}; adicione em SIMBOLO_YAHOO`);
     return null;

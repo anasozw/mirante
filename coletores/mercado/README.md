@@ -10,7 +10,7 @@ npm run coletor:mercado
 
 | Laço | Frequência | O quê |
 |---|---|---|
-| cotações | 30 s (`MERCADO_INTERVALO_MS`) | Lê os ativos com `fonte` `brapi`, `yahoo` ou `bcb`, busca cada fonte e faz `upsert` em `cotacoes` **só dos que mudaram de preço** |
+| cotações | 30 s (`MERCADO_INTERVALO_MS`) | Lê os ativos com `fonte` `brapi` (B3), `yahoo` ou `bcb`, busca cada fonte e faz `upsert` em `cotacoes` **só dos que mudaram de preço** |
 | B3 fora do pregão | 10 min (`MERCADO_B3_FORA_PREGAO_MS`) | Fora de seg–sex 10h–18h (Brasília), os ativos da brapi (ações, ETFs e índices da B3) só são buscados a cada 10 min. Feriados não são considerados |
 | histórico | 5 min (`MERCADO_HISTORICO_MS`) | Um ponto por ativo em `historico` (ts no minuto cheio) |
 | limpeza | 1 h | Apaga do `historico` os pontos com mais de 24 h dos ativos deste coletor |
@@ -20,8 +20,8 @@ Uma fonte que falha vai para o log e as outras seguem; nenhum erro derruba o loo
 
 ## Arquivos
 
-- `brapi.ts` — ações, ETFs e índices da B3. Vários tickers por requisição, token no cabeçalho `Authorization`. `IBOV` → `^BVSP`; o resto usa o próprio id.
-- `yahoo.ts` — índices de fora, DXY, moedas e commodities pelo endpoint `v8/finance/chart` (sem biblioteca). Mapa id → símbolo em `SIMBOLO_YAHOO`. Se o resumo (`meta`) de um símbolo estiver parado há mais de 7 dias, usa o fechamento diário do último mês: é o caso do minério (`TIO=F`), cujo `meta` traz um negócio isolado de 2021 e dava +21% falso.
+- `brapi.ts` — ações, ETFs e índices da B3 quando `MERCADO_FONTE_B3=brapi`. Vários tickers por requisição, token no cabeçalho `Authorization`. `IBOV` → `^BVSP`; o resto usa o próprio id. O plano grátis da brapi aceita só 1 ticker por requisição, por isso não é o padrão.
+- `yahoo.ts` — índices de fora, DXY, moedas e commodities pelo endpoint `v8/finance/chart` (sem biblioteca) e, por padrão, também a B3 (~15 min de atraso). Mapa id → símbolo em `SIMBOLO_YAHOO`; ação ou ETF da B3 sem entrada no mapa vira `TICKER.SA` (`simboloYahoo`). Se o resumo (`meta`) de um símbolo estiver parado há mais de 7 dias, usa o fechamento diário do último mês: é o caso do minério (`TIO=F`), cujo `meta` traz um negócio isolado de 2021 e dava +21% falso.
 - `bcb.ts` — SGS do Banco Central: Selic e, se algum ativo usar `fonte = 'bcb'`, câmbio (`SERIE_BCB`).
 - `coletor.ts` — a rodada (quem está na vez, o que mudou, histórico). Dependências injetadas para teste.
 - `banco.ts` — leituras e gravações no Supabase.
@@ -31,11 +31,12 @@ Uma fonte que falha vai para o log e as outras seguem; nenhum erro derruba o loo
 
 | Variável | Padrão |
 |---|---|
-| `BRAPI_TOKEN` | obrigatória |
+| `MERCADO_FONTE_B3` | `yahoo` (ou `brapi`) |
+| `BRAPI_TOKEN` | obrigatória só com `MERCADO_FONTE_B3=brapi` |
 | `MERCADO_INTERVALO_MS` | `30000` |
 | `MERCADO_B3_FORA_PREGAO_MS` | `600000` |
 | `MERCADO_HISTORICO_MS` | `300000` |
 
 ## Ativo novo
 
-Ação ou ETF da B3: basta cadastrar em `ativos` com `fonte = 'brapi'`. Yahoo: cadastre e acrescente o símbolo em `SIMBOLO_YAHOO` (sem ele, o ativo aparece no log como sem cotação).
+Ação ou ETF da B3: basta cadastrar em `ativos` com `fonte = 'brapi'` (o banco guarda `brapi` para "B3"; quem busca é o que `MERCADO_FONTE_B3` disser). Yahoo: cadastre e acrescente o símbolo em `SIMBOLO_YAHOO` (sem ele, o ativo aparece no log como sem cotação).

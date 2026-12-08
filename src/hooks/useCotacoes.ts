@@ -132,6 +132,11 @@ export function normalizarCotacao(c: Cotacao): Cotacao {
     var_dia: numero(c.var_dia),
     var_7d: numero(c.var_7d),
     valor_mercado: numero(c.valor_mercado),
+    // colunas da 0002: antes da migration chegam `undefined`
+    var_1h: numero(c.var_1h),
+    var_30d: numero(c.var_30d),
+    var_1a: numero(c.var_1a),
+    volume_24h: numero(c.volume_24h),
   };
 }
 

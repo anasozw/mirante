@@ -1,4 +1,5 @@
-import type { Ativo, FonteAtivo, GrupoAtivo, TipoAtivo } from "@/types/banco";
+// sem `@/`: os testes dos coletores importam este arquivo
+import type { Ativo, FonteAtivo, GrupoAtivo, TipoAtivo } from "../types/banco";
 
 /**
  * Lista de ativos do Bullio (a mesma de `supabase/seed.sql`).
@@ -22,6 +23,10 @@ function grupo(
     casas,
     ordem: ordemInicial + i + 1,
     fonte,
+    logo_url: null,
+    // cripto: posição por valor de mercado (a ordem da lista já é essa); o coletor cripto atualiza
+    rank: tipo === "cripto" ? ordemInicial + i + 1 : null,
+    adicionado_por_usuario: false,
   }));
 }
 
@@ -38,9 +43,11 @@ export const ativosExemplo: Ativo[] = [
     "yahoo",
     [
       ["SPX", "S&P 500"],
-      ["IXIC", "Nasdaq"],
+      ["IXIC", "Nasdaq Composite"],
       ["DJI", "Dow Jones"],
       ["VIX", "VIX"],
+      ["RUT", "Russell 2000"],
+      ["GSPTSE", "S&P/TSX Composite"],
     ],
     4,
   ),
@@ -59,6 +66,8 @@ export const ativosExemplo: Ativo[] = [
     ["KOSPI", "KOSPI"],
     ["NIFTY50", "Nifty 50"],
     ["ASX200", "S&P/ASX 200"],
+    ["SZSE", "Shenzhen Component"],
+    ["BSESN", "BSE Sensex"],
   ]),
   // DXY só aparece nos cartões do topo, não nas tabelas (por isso sem grupo).
   ...grupo(null, "indice", "yahoo", [["DXY", "DXY"]]),

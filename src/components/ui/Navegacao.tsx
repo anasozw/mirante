@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 /** Ícones de traço simples (24×24, cor do texto). */
-const ICONES: Record<string, ReactNode> = {
+export const ICONES: Record<string, ReactNode> = {
   // linha de gráfico
   "/": <polyline points="3 17 9 11 13 15 21 7" />,
   // duas moedas
@@ -38,6 +38,13 @@ const ICONES: Record<string, ReactNode> = {
       <path d="M8 8h8M8 12h8M8 16h5" />
     </>
   ),
+  // folha de calendário
+  "/calendario": (
+    <>
+      <rect x="4" y="5" width="16" height="15" />
+      <path d="M4 10h16M8 3v4M16 3v4" />
+    </>
+  ),
 };
 
 export const ABAS = [
@@ -46,6 +53,7 @@ export const ABAS = [
   { href: "/teto", rotulo: "Preço-teto" },
   { href: "/comparar", rotulo: "Comparar" },
   { href: "/noticias", rotulo: "Notícias" },
+  { href: "/calendario", rotulo: "Calendário" },
 ] as const;
 
 /** Aba ativa para um caminho. `/acao/...` conta como Preço-teto. */

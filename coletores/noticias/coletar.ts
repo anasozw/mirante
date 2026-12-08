@@ -76,6 +76,7 @@ export function prepararCandidatas(
       titulo: item.titulo,
       url: item.url,
       fonte: item.fonte,
+      outras_fontes: [],
       // data no futuro (relógio do portal adiantado) vira "agora"
       publicada_em: new Date(Math.min(t, agora)).toISOString(),
       impacto: c.impacto satisfies NivelImpacto,
@@ -98,14 +99,14 @@ export async function coletar(db: ClienteServico, agora = Date.now()): Promise<v
   const desde = new Date(agora - JANELA_NOTICIAS_MS - 6 * 60 * 60 * 1000).toISOString();
   const { data: existentes, error: erroExistentes } = await db
     .from("noticias")
-    .select("id, titulo, url, fonte, publicada_em")
+    .select("id, titulo, url, fonte, publicada_em, outras_fontes")
     .gte("publicada_em", desde);
   if (erroExistentes) throw new Error(`não li as notícias gravadas: ${erroExistentes.message}`);
 
   // A mesma url pode estar gravada com data mais antiga que a janela: confere direto
   const urlsCandidatas = candidatas.map((c) => c.url);
   const { data: urlsGravadas, error: erroUrls } = urlsCandidatas.length
-    ? await db.from("noticias").select("id, titulo, url, fonte, publicada_em").in("url", urlsCandidatas)
+    ? await db.from("noticias").select("id, titulo, url, fonte, publicada_em, outras_fontes").in("url", urlsCandidatas)
     : { data: [], error: null };
   if (erroUrls) throw new Error(`não conferi as urls: ${erroUrls.message}`);
 
@@ -118,7 +119,7 @@ export async function coletar(db: ClienteServico, agora = Date.now()): Promise<v
     if (error) throw new Error(`não gravei as notícias: ${error.message}`);
   }
   for (const a of atualizar) {
-    const { error } = await db.from("noticias").update({ fonte: a.fonte }).eq("id", a.id);
+    const { error } = await db.from("noticias").update({ outras_fontes: a.outras_fontes }).eq("id", a.id);
     if (error) logarAviso(ORIGEM, `não atualizei as fontes da notícia ${a.id}`, error.message);
   }
 

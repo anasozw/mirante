@@ -1,5 +1,6 @@
 import type { NivelImpacto, Noticia } from "@/types";
 import { rotuloTema } from "@/types/rotulos";
+import { nomesDasFontes } from "./temas";
 
 export type Filtros = {
   busca: string;
@@ -21,7 +22,7 @@ export function filtrarNoticias(noticias: readonly Noticia[], { busca, impacto, 
     if (impacto !== "todos" && n.impacto !== impacto) return false;
     if (tema !== "todos" && n.tema !== tema) return false;
     if (termos.length === 0) return true;
-    const texto = normalizar([n.titulo, n.fonte, rotuloTema(n.tema) ?? "", ...(n.ativos ?? [])].join(" "));
+    const texto = normalizar([n.titulo, nomesDasFontes(n), rotuloTema(n.tema) ?? "", ...(n.ativos ?? [])].join(" "));
     return termos.every((t) => texto.includes(t));
   });
 }

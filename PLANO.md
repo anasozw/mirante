@@ -2,7 +2,7 @@
 
 Site de dados de mercado e preço-teto de ações. Cotações que piscam em tempo real, panorama cripto, preço-teto (Bazin e Graham), comparador e notícias que movem o mercado.
 
-O protótipo visual está em `referencia/prototipo.html` (abra no navegador). Ele é a referência de **layout e comportamento**; os dados dele são de exemplo. As cores **não** seguem o protótipo: a marca Bullio é preto `#0b0b0b` e dourado `#e8b931` (regras em `CLAUDE.md`).
+O protótipo visual está em `referencia/prototipo.html` (abra no navegador). Ele é a referência de **layout e comportamento**; os dados dele são de exemplo. As cores **não** seguem o protótipo: a marca Bullio é preto `#0b0b0b` e dourado `#e8b931` (regras em `.agents/standards/visual.md`).
 
 > Nada no site é recomendação de investimento. Isso aparece no rodapé de todas as páginas.
 
@@ -165,7 +165,7 @@ As telas (04, 05, 06) começam usando os dados de exemplo da Fundação, então 
 
 Referência: o Visão de Mercado (prints que a Ana mostrou). Objetivo: cada tela responde "como está e por quê" em poucos segundos.
 
-1. **07 Integração**, sozinha e primeiro: fecha as pendências da rodada 1, cria o banco da rodada 2 (`0002_rodada2.sql`), os componentes compartilhados (`GraficoLinha`, `Medidor`, `LogoAtivo`), os dados de exemplo novos e a tabela de donos da rodada 2 no `CLAUDE.md`.
+1. **07 Integração**, sozinha e primeiro: fecha as pendências da rodada 1, cria o banco da rodada 2 (`0002_rodada2.sql`), os componentes compartilhados (`GraficoLinha`, `Medidor`, `LogoAtivo`), os dados de exemplo novos e a tabela de donos da rodada 2 (hoje em `.agents/AGENT.md`).
 2. Em paralelo, cada uma no seu worktree:
    - **08** Página da cripto (`/cripto/[id]`) e coletor cripto completo (top 100, detalhes, histórico diário, rede Bitcoin)
    - **09** Panorama cripto v2 (cartões do topo, 5 maiores, bolhas com controles)

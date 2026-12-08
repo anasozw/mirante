@@ -4,8 +4,13 @@ import type {
   Fundamentos,
   Indicador,
   Noticia,
+  PartesResiliencia,
+  PontoDiario,
   PontoHistorico,
+  RegiaoNoticia,
 } from "@/types/banco";
+import { CARTOES_PANORAMA } from "@/types/rotulos";
+import { aleatorio, semente, serieDiaria, variacaoNaSerie } from "./diario";
 
 /**
  * Dados de exemplo, os mesmos do protótipo (`referencia/prototipo.html`).
@@ -28,6 +33,8 @@ const PRECOS: [string, number, number][] = [
   ["IXIC", 20110.8, -0.5],
   ["DJI", 44820.1, 0.1],
   ["VIX", 15.2, 3.9],
+  ["RUT", 2725.3, -0.7],
+  ["GSPTSE", 35298.1, 0.2],
   // Europa
   ["FTSE", 8320.6, 0.1],
   ["DAX", 20150.2, 0.3],
@@ -42,6 +49,8 @@ const PRECOS: [string, number, number][] = [
   ["KOSPI", 2480.3, 1.2],
   ["NIFTY50", 24300.6, -0.1],
   ["ASX200", 8420.4, 0.3],
+  ["SZSE", 10768.2, -0.4],
+  ["BSESN", 84539.0, -0.1],
   ["DXY", 104.98, 0.13],
   // Moedas
   ["USDBRL", 5.4231, 0.2],
@@ -93,6 +102,80 @@ const CRIPTO: [string, number, number, number, number][] = [
   ["LTC", 128, 0.9, -3.5, 10],
 ];
 
+// [id, dpa_12m, lpa, vpa, anos_dividendos, volatilidade_1a]
+const FUND: [string, number, number, number, number, number][] = [
+  ["BBAS3", 2.2, 5.1, 31.0, 10, 28],
+  ["PETR4", 4.3, 6.2, 31.5, 7, 34],
+  ["VALE3", 4.8, 7.1, 45.0, 9, 30],
+  ["ITUB4", 2.6, 4.2, 21.0, 10, 22],
+  ["TAEE11", 3.4, 3.6, 21.5, 10, 16],
+  ["BBSE3", 3.6, 4.3, 7.0, 10, 18],
+  ["CMIG4", 1.05, 1.6, 9.4, 10, 25],
+  ["WIZC3", 0.62, 0.95, 5.2, 8, 38],
+  ["ITSA4", 0.75, 1.4, 8.1, 10, 20],
+  ["CXSE3", 1.1, 1.3, 4.1, 4, 22],
+  ["BBDC4", 1.15, 1.95, 16.4, 10, 27],
+  ["MGLU3", 0, 0.1, 13.2, 2, 58],
+];
+
+/** Ativos com fechamentos diários de exemplo: os cartões do Panorama, as ações e as 5 maiores criptos. */
+export const IDS_HISTORICO_DIARIO_EXEMPLO: readonly string[] = [
+  ...new Set([
+    ...CARTOES_PANORAMA,
+    ...FUND.map(([id]) => id),
+    ...[...CRIPTO].sort((a, b) => b[4] - a[4]).slice(0, 5).map(([id]) => id),
+  ]),
+];
+
+/** Último dia dos fechamentos de exemplo (o dia de `REFERENCIA_EXEMPLO`). */
+export const FIM_DIARIO_EXEMPLO = REF.slice(0, 10);
+
+const IDS_CRIPTO = new Set(CRIPTO.map(([id]) => id));
+const IDS_ACOES = new Set(FUND.map(([id]) => id));
+const MOEDAS = new Set(["USDBRL", "EURBRL", "GBPBRL", "EURUSD", "USDJPY", "DXY"]);
+
+/** Desvio diário típico de cada ativo, para as séries inventadas. */
+function volDiaria(id: string): number {
+  if (IDS_CRIPTO.has(id)) return id === "BTC" ? 0.028 : 0.04;
+  if (MOEDAS.has(id)) return 0.005;
+  if (IDS_ACOES.has(id)) return 0.018;
+  return 0.01;
+}
+
+const PRECO_ATUAL = new Map<string, number>([
+  ...PRECOS.map(([id, preco]): [string, number] => [id, preco]),
+  ...CRIPTO.map(([id, preco]): [string, number] => [id, preco]),
+]);
+
+const series = new Map<string, PontoDiario[]>();
+
+function serieDe(id: string): PontoDiario[] {
+  let serie = series.get(id);
+  if (!serie) {
+    const preco = PRECO_ATUAL.get(id);
+    serie =
+      preco === undefined
+        ? []
+        : serieDiaria(id, { preco, vol: volDiaria(id), todoDia: IDS_CRIPTO.has(id), fim: FIM_DIARIO_EXEMPLO });
+    series.set(id, serie);
+  }
+  return serie;
+}
+
+/** Variação de 30 dias e de 1 ano: da série, quando o ativo tem série; senão, inventada. */
+function variacoesLongas(id: string): { var_30d: number; var_1a: number } {
+  if (IDS_HISTORICO_DIARIO_EXEMPLO.includes(id)) {
+    const serie = serieDe(id);
+    return { var_30d: variacaoNaSerie(serie, 30) ?? 0, var_1a: variacaoNaSerie(serie, 365) ?? 0 };
+  }
+  const r = aleatorio(semente(`longo-${id}`));
+  const v = volDiaria(id);
+  return {
+    var_30d: Number(((r() - 0.45) * v * 100 * 6).toFixed(2)),
+    var_1a: Number(((r() - 0.4) * v * 100 * 20).toFixed(2)),
+  };
+}
+
 export const cotacoesExemplo: Cotacao[] = [
   ...PRECOS.map(([ativo_id, preco, var_dia]) => ({
     ativo_id,
@@ -100,6 +183,10 @@ export const cotacoesExemplo: Cotacao[] = [
     var_dia,
     var_7d: null,
     valor_mercado: null,
+    var_1h: null,
+    ...variacoesLongas(ativo_id),
+    // volume só para ações e ETFs (R$ negociados no dia)
+    volume_24h: /\d{1,2}$/.test(ativo_id) ? Math.round((aleatorio(semente(`vol-${ativo_id}`))() * 1.8 + 0.2) * 1e9) : null,
     atualizado_em: REF,
   })),
   ...CRIPTO.map(([ativo_id, preco, var_dia, var_7d, bi]) => ({
@@ -108,6 +195,9 @@ export const cotacoesExemplo: Cotacao[] = [
     var_dia,
     var_7d,
     valor_mercado: bi * 1e9,
+    var_1h: Number(((aleatorio(semente(`1h-${ativo_id}`))() - 0.5) * 1.6).toFixed(2)),
+    ...variacoesLongas(ativo_id),
+    volume_24h: Math.round(bi * 1e9 * (0.02 + aleatorio(semente(`vol-${ativo_id}`))() * 0.06)),
     atualizado_em: REF,
   })),
 ];
@@ -132,32 +222,71 @@ export function historicoExemplo(agora: Date = REFERENCIA_EXEMPLO): PontoHistori
   });
 }
 
-// [id, dpa_12m, lpa, vpa, anos_dividendos, volatilidade_1a]
-const FUND: [string, number, number, number, number, number][] = [
-  ["BBAS3", 2.2, 5.1, 31.0, 10, 28],
-  ["PETR4", 4.3, 6.2, 31.5, 7, 34],
-  ["VALE3", 4.8, 7.1, 45.0, 9, 30],
-  ["ITUB4", 2.6, 4.2, 21.0, 10, 22],
-  ["TAEE11", 3.4, 3.6, 21.5, 10, 16],
-  ["BBSE3", 3.6, 4.3, 7.0, 10, 18],
-  ["CMIG4", 1.05, 1.6, 9.4, 10, 25],
-  ["WIZC3", 0.62, 0.95, 5.2, 8, 38],
-  ["ITSA4", 0.75, 1.4, 8.1, 10, 20],
-  ["CXSE3", 1.1, 1.3, 4.1, 4, 22],
-  ["BBDC4", 1.15, 1.95, 16.4, 10, 27],
-  ["MGLU3", 0, 0.1, 13.2, 2, 58],
+// Campos da rodada 2 (página da ação e Resiliência a crises), em bilhões de R$ onde é dinheiro.
+// [id, ROE %, payout %, lucro 12m, patrimônio, dívida líquida, EBITDA 12m, liquidez corrente, cobertura de juros, anos com lucro]
+const FUND2: [string, number, number, number, number, number, number, number, number, number][] = [
+  ["BBAS3", 16.5, 43, 37.9, 190, 0, 0, 0, 0, 10],
+  ["PETR4", 19.7, 69, 80.2, 408, 270, 230, 0.9, 6.5, 8],
+  ["VALE3", 15.8, 68, 33.4, 211, 58, 75, 1.2, 9.8, 9],
+  ["ITUB4", 21.4, 62, 41.4, 205, 0, 0, 0, 0, 10],
+  ["TAEE11", 19.1, 94, 1.24, 7.4, 9.9, 2.6, 1.6, 2.8, 10],
+  ["BBSE3", 85.0, 84, 8.6, 10.1, -1.5, 0, 1.4, 0, 10],
+  ["CMIG4", 17.0, 66, 4.6, 27.0, 9.4, 8.9, 1.3, 4.1, 10],
+  ["WIZC3", 18.3, 65, 0.15, 0.82, 0.4, 0.31, 1.1, 2.2, 8],
+  ["ITSA4", 18.5, 54, 13.8, 74.5, 2.9, 0, 3.2, 12.0, 10],
+  ["CXSE3", 31.5, 85, 3.9, 12.4, -2.1, 0, 1.5, 0, 4],
+  ["BBDC4", 12.2, 59, 20.6, 168, 0, 0, 0, 0, 10],
+  ["MGLU3", 0.7, 0, 0.07, 11.2, 4.5, 2.6, 1.4, 0.9, 5],
 ];
 
+/** Nota de Resiliência inventada, com as partes (bancos e seguradoras sem dívida/liquidez: `null`). */
+function resilienciaExemplo(id: string, anosLucro: number, anosDiv: number, liquidez: number, cobertura: number) {
+  const r = aleatorio(semente(`res-${id}`));
+  const financeira = liquidez === 0;
+  const partes: PartesResiliencia = {
+    endividamento: financeira ? null : Math.round(40 + r() * 55),
+    cobertura_juros: financeira || cobertura === 0 ? null : Math.min(100, Math.round(cobertura * 9)),
+    liquidez: financeira ? null : Math.min(100, Math.round(liquidez * 45)),
+    estabilidade_lucro: anosLucro * 10,
+    dividendo_estresse: anosDiv * 10,
+  };
+  const valores = Object.values(partes).filter((v): v is number => v !== null);
+  const nota = Math.round(valores.reduce((a, b) => a + b, 0) / valores.length);
+  return { resiliencia: nota, resiliencia_partes: partes };
+}
+
+const BI = 1e9;
+
 export const fundamentosExemplo: Fundamentos[] = FUND.map(
-  ([ativo_id, dpa_12m, lpa, vpa, anos_dividendos, volatilidade_1a]) => ({
-    ativo_id,
-    dpa_12m,
-    lpa,
-    vpa,
-    anos_dividendos,
-    volatilidade_1a,
-    atualizado_em: REF,
-  }),
+  ([ativo_id, dpa_12m, lpa, vpa, anos_dividendos, volatilidade_1a]) => {
+    const [, roe, payout, lucro, pl, divida, ebitda, liqCorrente, cobertura, anosLucro] = FUND2.find(
+      ([id]) => id === ativo_id,
+    )!;
+    const preco = PRECO_ATUAL.get(ativo_id) ?? 0;
+    // ações em circulação pelo LPA: lucro ÷ LPA
+    const acoes = lpa > 0 ? (lucro * BI) / lpa : 0;
+    return {
+      ativo_id,
+      dpa_12m,
+      lpa,
+      vpa,
+      anos_dividendos,
+      volatilidade_1a,
+      roe,
+      payout,
+      lucro_liquido: lucro * BI,
+      patrimonio_liquido: pl * BI,
+      valor_mercado: Math.round(acoes * preco),
+      liquidez_media_2m: Math.round((aleatorio(semente(`liq-${ativo_id}`))() * 1.5 + 0.05) * BI),
+      divida_liquida: liqCorrente === 0 ? null : divida * BI,
+      ebitda: ebitda === 0 ? null : ebitda * BI,
+      liquidez_corrente: liqCorrente === 0 ? null : liqCorrente,
+      cobertura_juros: cobertura === 0 ? null : cobertura,
+      anos_lucro: anosLucro,
+      ...resilienciaExemplo(ativo_id, anosLucro, anos_dividendos, liqCorrente, cobertura),
+      atualizado_em: REF,
+    };
+  },
 );
 
 /**
@@ -213,17 +342,61 @@ const NOTICIAS: [number, string, Noticia["impacto"], string, string[]][] = [
   [720, "Varejo tem vendas fracas em novembro, aponta pesquisa (exemplo)", "baixo", "empresas", ["MGLU3"]],
 ];
 
+/** Campos da rodada 2 por título (início do título → extras). O resto: Brasil, em português, sem outras fontes. */
+const EXTRAS_NOTICIA: [string, Partial<Pick<Noticia, "outras_fontes" | "regiao" | "idioma" | "titulo_original">>][] = [
+  [
+    "Copom mantém",
+    {
+      outras_fontes: [
+        { fonte: "Exemplo 2", url: "https://exemplo.invalid/outra-fonte-1" },
+        { fonte: "Exemplo 3", url: "https://exemplo.invalid/outra-fonte-2" },
+      ],
+    },
+  ],
+  ["Bitcoin volta", { regiao: ["eua", "mundo"], outras_fontes: [{ fonte: "Exemplo 2", url: "https://exemplo.invalid/outra-fonte-3" }] }],
+  ["XRP dispara", { regiao: ["eua"] }],
+  ["Solana e Avalanche", { regiao: ["mundo"] }],
+  ["Grandes investidores", { regiao: ["mundo"] }],
+  ["Índice de medo", { regiao: ["mundo"] }],
+  ["Petróleo cai", { regiao: ["eua", "mundo"] }],
+  [
+    "Fed indica",
+    {
+      regiao: ["eua"],
+      idioma: "en",
+      titulo_original: "Fed signals it may cut rates next year (example)",
+    },
+  ],
+  ["Ouro fica", { regiao: ["mundo"] }],
+];
+
 /** Notícias das últimas 24 h, da mais nova para a mais antiga. */
 export function noticiasExemplo(agora: Date = REFERENCIA_EXEMPLO): Noticia[] {
   const ordenadas = [...NOTICIAS].sort((a, b) => a[0] - b[0]);
-  return ordenadas.map(([min, titulo, impacto, tema, ativos], i) => ({
-    id: i + 1,
-    titulo,
-    url: `https://exemplo.invalid/noticia-${i + 1}`,
-    fonte: "Exemplo",
-    publicada_em: new Date(agora.getTime() - min * 60_000).toISOString(),
-    impacto,
-    tema,
-    ativos,
-  }));
+  return ordenadas.map(([min, titulo, impacto, tema, ativos], i) => {
+    const extras = EXTRAS_NOTICIA.find(([inicio]) => titulo.startsWith(inicio))?.[1] ?? {};
+    return {
+      id: i + 1,
+      titulo,
+      url: `https://exemplo.invalid/noticia-${i + 1}`,
+      fonte: "Exemplo",
+      publicada_em: new Date(agora.getTime() - min * 60_000).toISOString(),
+      impacto,
+      tema,
+      ativos,
+      outras_fontes: [],
+      regiao: ["brasil"] satisfies RegiaoNoticia[],
+      idioma: "pt",
+      titulo_original: null,
+      ...extras,
+    };
+  });
+}
+
+/**
+ * Fechamentos diários de exemplo (2 anos) de um ativo, do mais antigo ao mais novo,
+ * terminando no preço de `cotacoesExemplo`. Ativo fora de `IDS_HISTORICO_DIARIO_EXEMPLO`: `[]`.
+ */
+export function historicoDiarioExemplo(ativo_id: string): PontoDiario[] {
+  return IDS_HISTORICO_DIARIO_EXEMPLO.includes(ativo_id) ? serieDe(ativo_id) : [];
 }
