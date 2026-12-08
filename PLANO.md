@@ -158,3 +158,19 @@ Frequência: cotações a cada 15–60 s em horário de pregão, cripto a cada 3
 3. **07 Integração** — junta tudo, liga Realtime de ponta a ponta, revisa.
 
 As telas (04, 05, 06) começam usando os dados de exemplo da Fundação, então não precisam esperar os coletores.
+
+---
+
+## 7. Rodada 2
+
+Referência: o Visão de Mercado (prints que a Ana mostrou). Objetivo: cada tela responde "como está e por quê" em poucos segundos.
+
+1. **07 Integração**, sozinha e primeiro: fecha as pendências da rodada 1, cria o banco da rodada 2 (`0002_rodada2.sql`), os componentes compartilhados (`GraficoLinha`, `Medidor`, `LogoAtivo`), os dados de exemplo novos e a tabela de donos da rodada 2 no `CLAUDE.md`.
+2. Em paralelo, cada uma no seu worktree:
+   - **08** Página da cripto (`/cripto/[id]`) e coletor cripto completo (top 100, detalhes, histórico diário, rede Bitcoin)
+   - **09** Panorama cripto v2 (cartões do topo, 5 maiores, bolhas com controles)
+   - **10** Página da ação v2 e Resiliência a crises
+   - **11** Preço-teto v2 (logos, colunas, filtros, "Nova ação") e Panorama (índices novos, bandeiras, gráfico)
+   - **12** Notícias v2 (região, fontes internacionais, tradução, "também publicado por")
+   - **13** Calendário de proventos
+3. Depois: uma integração curta da rodada 2. Rodada 3: FIIs e Carteiras (com login).
