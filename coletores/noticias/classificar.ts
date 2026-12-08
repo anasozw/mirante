@@ -121,6 +121,8 @@ type Regra = {
   exige?: RegExp;
   /** A regra não vale se o texto tiver isto. */
   exceto?: RegExp;
+  /** Só vale em títulos em português (palavra que existe nos dois idiomas com outro sentido). */
+  soPortugues?: boolean;
 };
 
 /**
@@ -183,10 +185,12 @@ const REGRAS: Regra[] = [
   // Política econômica
   {
     re: /\bfiscal\b|\barcabouco\b|\bHaddad\b|\bministerio da fazenda\b|\borcamento\b|\bdeficit\b|\bsuperavit\b|\bdivida publica\b|\bgastos publicos\b/i,
+    // em inglês, "fiscal"/"deficit" costuma ser dos EUA: não puxa Ibovespa e dólar
+    soPortugues: true,
     ativos: ["IBOV", "USDBRL"],
     temas: { politica: 3 },
   },
-  { re: /\bFazenda\b|\bLDO\b|\bLOA\b/, ativos: ["IBOV", "USDBRL"], temas: { politica: 3 } },
+  { re: /\bFazenda\b|\bLDO\b|\bLOA\b/, soPortugues: true, ativos: ["IBOV", "USDBRL"], temas: { politica: 3 } },
   {
     re: /\bimpostos?\b|\btributar|\bImposto de Renda\b|\bIOF\b|\btarifas?\b|\btarifaco\b|\bacordo comercial\b|\bMercosul\b|\bguerra comercial\b|\bPIB\b|\brecessao\b|\bdesemprego\b|\bTesouro\b/i,
     temas: { politica: 2 },
@@ -243,6 +247,8 @@ export function classificar(
   titulo: string,
   ativos: readonly AtivoClassificavel[],
   resumo = "",
+  /** Idioma do título ("en" = manchete internacional sem tradução). */
+  idioma: "pt" | "en" = "pt",
 ): Classificacao {
   const texto = semAcento(`${titulo}\n${resumo}`).replace(/\s+/g, " ");
   const porId = new Map(ativos.map((a) => [a.id, a]));
@@ -279,6 +285,7 @@ export function classificar(
     if (!r.re.test(texto)) continue;
     if (r.exige && !r.exige.test(texto)) continue;
     if (r.exceto && r.exceto.test(texto)) continue;
+    if (r.soPortugues && idioma !== "pt") continue;
     if (r.ativos) ligados.push(...r.ativos);
     for (const [t, n] of Object.entries(r.temas ?? {}) as [TemaNoticia, number][]) somar(t, n);
     if (r.macro) macro = true;

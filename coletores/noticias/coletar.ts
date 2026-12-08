@@ -76,7 +76,7 @@ export function titulosParaTraduzir(
   ativos: readonly AtivoClassificavel[],
   agora = Date.now(),
 ): ItemComFonte[] {
-  return itens.filter((i) => emIngles(i) && naJanela(i, agora) !== null && classificar(i.titulo, ativos).relevante);
+  return itens.filter((i) => emIngles(i) && naJanela(i, agora) !== null && classificar(i.titulo, ativos, "", "en").relevante);
 }
 
 /**
@@ -103,9 +103,9 @@ export function prepararCandidatas(
     const traduzido = emIngles(item) ? traducoes.get(item.titulo) : undefined;
     const titulo = traduzido ?? item.titulo;
     // só o título: o resumo traz muito assunto de passagem e confunde as regras
-    let c: Classificacao = classificar(titulo, ativos);
+    let c: Classificacao = classificar(titulo, ativos, "", traduzido ? "pt" : (item.idioma ?? "pt"));
     // a tradução pode trocar a palavra que as regras conheciam: vale o original
-    if (!c.relevante && traduzido) c = classificar(item.titulo, ativos);
+    if (!c.relevante && traduzido) c = classificar(item.titulo, ativos, "", "en");
     if (!c.relevante) {
       irrelevantes++;
       continue;

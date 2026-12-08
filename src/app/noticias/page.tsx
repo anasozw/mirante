@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PainelNoticias } from "@/components/noticias";
 import { AoVivo, AvisoExemplo, Cabecalho } from "@/components/ui";
 import { usarExemplo } from "@/dados-exemplo";
@@ -16,7 +17,10 @@ export default function Noticias() {
             {exemplo && <AvisoExemplo texto="Manchetes de exemplo" />}
           </span>
         </Cabecalho>
-        <PainelNoticias />
+        {/* o painel lê o filtro de região da URL (useSearchParams) */}
+        <Suspense fallback={<div className="border-2 border-linha px-4 py-6 text-mudo">Carregando…</div>}>
+          <PainelNoticias />
+        </Suspense>
       </div>
     </section>
   );

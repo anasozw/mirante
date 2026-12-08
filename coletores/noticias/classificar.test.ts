@@ -135,3 +135,11 @@ describe("classificar · manchetes em inglês", () => {
     expect(c("Elon Musk’s new gadget review").relevante).toBe(false);
   });
 });
+
+describe("classificar · idioma", () => {
+  it("déficit em inglês não puxa Ibovespa e dólar", () => {
+    const t = "US trade deficit widens 15% as record imports signal drag on fourth-quarter growth";
+    expect(classificar(t, ATIVOS, "", "en").ativos).not.toContain("IBOV");
+    expect(c("Governo prevê déficit menor em 2027").ativos).toContain("IBOV");
+  });
+});
