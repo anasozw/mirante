@@ -5,6 +5,8 @@ description: Revisa a branch de uma tarefa do Bullio antes do merge na main. Use
 
 # Revisar branch
 
+Rode numa **sessão nova**, que não escreveu o código da branch (de preferência com Opus): o valor da revisão é ser um olhar de fora.
+
 Entrada: o nome da branch (ex.: `tarefa-08-pagina-cripto`). Se não vier, pergunte.
 
 1. **O que mudou**: `git fetch` se houver remoto; `git log --oneline main..BRANCH` e `git diff --stat main...BRANCH`.

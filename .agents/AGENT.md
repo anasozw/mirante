@@ -17,6 +17,10 @@ Bullio é um site de dados de mercado em português: cotações que piscam em te
 | `public/` | `marca/` (logo e ícones), `fonts/` (dígitos da `.num`) |
 | `tarefas/` | uma tarefa por arquivo (`NN-nome.md`); `PLANO.md` é o plano do produto; `referencia/prototipo.html`, o protótipo |
 
+## Como o trabalho acontece
+
+Features novas seguem [`fluxo.md`](fluxo.md): a Ana faz o pré-plano → skill `planejar-feature` (perguntas até 0 dúvidas, `plan.md` e `tasks.md`) → skill `implementar-etapa` (uma etapa por vez, a Ana revisa e testa) → `revisar-branch` numa sessão nova. Os planos ficam em `plans/<feature>/`.
+
 ## O que ler antes de mexer
 
 1. **Sempre**: [`architecture/README.md`](architecture/README.md) e [`standards/codigo.md`](standards/codigo.md).
