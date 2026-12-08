@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { EmConstrucao } from "@/components/ui";
+import { PaginaCalendario } from "@/components/calendario/PaginaCalendario";
 
 export const metadata: Metadata = { title: "Calendário" };
 
 export default function Calendario() {
-  return <EmConstrucao titulo="Calendário de proventos" tarefa="13" />;
+  return (
+    <section className="faixa">
+      <div className="miolo">
+        <PaginaCalendario />
+      </div>
+    </section>
+  );
 }
