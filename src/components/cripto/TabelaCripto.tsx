@@ -1,58 +1,91 @@
-import { Variacao } from "@/components/ui";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { LogoAtivo, Tabela, Variacao, type Coluna, type Ordenacao } from "@/components/ui";
 import { PrecoVivo } from "@/components/panorama/PrecoVivo";
 import type { CotacaoViva } from "@/hooks/useCotacoes";
-import { usd } from "@/lib/formato";
+import { compacto, num } from "@/lib/formato";
+import { ordenarLista, type ChaveLista } from "./calculos";
 
-const TH = "px-3 py-1.5 text-right font-semibold whitespace-nowrap max-sm:px-2";
-const TD = "px-3 py-[5px] text-right max-sm:px-2";
-
-/** Tabela das criptos: preço (US$), 24 h, 7 d, valor de mercado. */
+/** Lista das criptos (a outra vista das bolhas): rank, preço (US$), 1h, 24h, 7d, 30d, valor de mercado. Ordenável. */
 export function TabelaCripto({ itens }: { itens: readonly CotacaoViva[] }) {
+  const router = useRouter();
+  const [ordenacao, setOrdenacao] = useState<Ordenacao>({ chave: "rank", direcao: "asc" });
+  const linhas = useMemo(
+    () => ordenarLista(itens, ordenacao.chave as ChaveLista, ordenacao.direcao),
+    [itens, ordenacao],
+  );
+
+  const aoOrdenar = (chave: string) =>
+    setOrdenacao((o) =>
+      o.chave === chave
+        ? { chave, direcao: o.direcao === "asc" ? "desc" : "asc" }
+        : { chave, direcao: chave === "rank" || chave === "moeda" ? "asc" : "desc" },
+    );
+
+  const variacao = (chave: "var_1h" | "var_dia" | "var_7d" | "var_30d", titulo: string): Coluna<CotacaoViva> => ({
+    chave,
+    titulo,
+    ordenavel: true,
+    celula: ({ cotacao }) => <Variacao valor={cotacao?.[chave]} casas={1} seta={false} />,
+  });
+
+  const colunas: Coluna<CotacaoViva>[] = [
+    {
+      chave: "rank",
+      titulo: "#",
+      ordenavel: true,
+      alinhar: "direita",
+      celula: ({ ativo }) => <span className="num font-normal text-mudo">{ativo.rank ?? "–"}</span>,
+    },
+    {
+      chave: "moeda",
+      titulo: "Moeda",
+      ordenavel: true,
+      alinhar: "esquerda",
+      celula: ({ ativo }) => (
+        <span className="flex items-center gap-2 font-semibold whitespace-nowrap">
+          <LogoAtivo ativo={ativo} tamanho={22} />
+          {ativo.id} <span className="text-[13px] font-normal text-mudo max-sm:sr-only">{ativo.nome}</span>
+        </span>
+      ),
+    },
+    {
+      chave: "preco",
+      titulo: "Preço (US$)",
+      ordenavel: true,
+      celula: ({ ativo, cotacao, direcao, marca }) => (
+        <PrecoVivo preco={cotacao?.preco} casas={ativo.casas} direcao={direcao} marca={marca} />
+      ),
+    },
+    variacao("var_1h", "1h"),
+    variacao("var_dia", "24h"),
+    variacao("var_7d", "7d"),
+    variacao("var_30d", "30d"),
+    {
+      chave: "valor_mercado",
+      titulo: "Valor de mercado",
+      ordenavel: true,
+      celula: ({ cotacao }) => (
+        <span className="num whitespace-nowrap">
+          {cotacao?.valor_mercado != null ? `US$ ${compacto(cotacao.valor_mercado, 1)}` : num(null)}
+        </span>
+      ),
+    },
+  ];
+
   return (
-    <div className="overflow-x-auto border-2 border-linha">
-      <table className="w-full border-collapse text-[15px]">
-        <caption className="sr-only">Criptomoedas: preço, variação e valor de mercado</caption>
-        <thead>
-          <tr className="text-[13px] text-mudo">
-            <th scope="col" className={`${TH} text-left!`}>
-              Moeda
-            </th>
-            <th scope="col" className={TH}>
-              Preço (US$)
-            </th>
-            <th scope="col" className={TH}>
-              24 h
-            </th>
-            <th scope="col" className={TH}>
-              7 d
-            </th>
-            <th scope="col" className={TH}>
-              Valor de mercado
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {itens.map(({ ativo, cotacao, direcao, marca }) => (
-            <tr key={ativo.id} className="border-t border-linha-fina">
-              <th scope="row" className="px-3 py-[5px] text-left font-semibold whitespace-nowrap max-sm:px-2">
-                {ativo.id} <span className="text-[13px] font-normal text-mudo max-sm:sr-only">{ativo.nome}</span>
-              </th>
-              <td className={TD}>
-                <PrecoVivo preco={cotacao?.preco} casas={ativo.casas} direcao={direcao} marca={marca} />
-              </td>
-              <td className={TD}>
-                <Variacao valor={cotacao?.var_dia} seta={false} />
-              </td>
-              <td className={TD}>
-                <Variacao valor={cotacao?.var_7d} casas={1} seta={false} />
-              </td>
-              <td className={`${TD} num`}>
-                {cotacao?.valor_mercado != null ? `${usd(cotacao.valor_mercado / 1e9, 0)} bi` : usd(null)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Tabela
+      colunas={colunas}
+      linhas={linhas}
+      chaveLinha={(l) => l.ativo.id}
+      ordenacao={ordenacao}
+      aoOrdenar={aoOrdenar}
+      aoClicarLinha={(l) => router.push(`/cripto/${encodeURIComponent(l.ativo.id)}`)}
+      legenda="Criptomoedas: preço, variação e valor de mercado"
+      vazio="Nenhuma cripto para mostrar."
+      className="border-2 border-linha text-[15px]"
+    />
   );
 }

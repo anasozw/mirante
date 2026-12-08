@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rotuloMedoGanancia } from "./MedoGanancia";
+import { rotuloMedoGanancia } from "./calculos";
 
 describe("rotuloMedoGanancia", () => {
   it("faixas", () => {

@@ -100,3 +100,6 @@ O botão "Nova ação" do `/teto` cria ações em `ativos` (`tipo = 'acao'`, `fo
 
 ## [11 → 08, 10] `historico_diario` de IBOV e BTC (gráfico dos cartões do Panorama)
 Clicar num cartão do topo do Panorama abre o gráfico de `historico_diario` (1M/6M/1A/5A). SPX, DXY, USDBRL e BRENT já têm 5 anos (coletor de mercado, 08/12/2026). IBOV depende da 10 (B3) e BTC da 08 (cripto); até lá o painel mostra "Ainda sem histórico diário deste ativo". Só um aviso: nada a mudar além do que as tarefas já pedem.
+
+## [09 → 07] Indicadores novos nos dados de exemplo
+`indicadoresExemplo` (`src/dados-exemplo/valores.ts`) só tem `selic`, `medo_ganancia` e `dominancia_btc`. A tela `/cripto` lê também `valor_mercado_total`, `var_valor_mercado_total`, `dominancia_eth`, `volume_total_24h`, `btc_taxa_satvb` e `btc_halving_dias` (que a 08 grava). Sem eles, a 09 estima a faixa do topo a partir das cotações e usa `REDE_EXEMPLO` (4 sat/vB, 498 dias) em `src/components/cripto/PainelCripto.tsx`. Quando entrarem no exemplo, dá para apagar `REDE_EXEMPLO`. Também vale pôr esses nomes em `ChaveIndicador` (`src/types/banco.ts`).
