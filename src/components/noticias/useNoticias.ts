@@ -13,6 +13,8 @@ const RELOGIO_MS = 30_000;
 export type OpcoesNoticias = {
   /** Só um tema (ex.: "cripto"). */
   tema?: string;
+  /** Só as que citam este ativo (id da tabela `ativos`, ex.: "BTC", "PETR4"). */
+  ativo?: string;
   /** Máximo de notícias. Padrão: 300. */
   limite?: number;
 };
@@ -60,15 +62,18 @@ const INICIAL: EstadoNoticias = {
  * Notícias das últimas 24 h, lidas no navegador. Com Supabase, novas entram pelo Realtime
  * (INSERT) e as fontes juntadas pelo coletor chegam por UPDATE. Sem Supabase, usa os dados de exemplo.
  */
-export function useNoticias({ tema, limite = 300 }: OpcoesNoticias = {}): EstadoNoticias {
+export function useNoticias({ tema, ativo, limite = 300 }: OpcoesNoticias = {}): EstadoNoticias {
   const [estado, setEstado] = useState<EstadoNoticias>(INICIAL);
   const idCanal = useId();
 
   useEffect(() => {
-    let ativo = true;
+    let montado = true;
+    const idAtivo = ativo?.toUpperCase();
+    // o Realtime não filtra dentro de arrays: quem pede um ativo filtra aqui
+    const serve = (n: Noticia) => !idAtivo || (n.ativos ?? []).includes(idAtivo);
     const chegada = new Map<number, number>();
     const atualizar = (fn: (e: EstadoNoticias) => EstadoNoticias) => {
-      if (ativo) startTransition(() => setEstado(fn));
+      if (montado) startTransition(() => setEstado(fn));
     };
     const relogio = setInterval(() => {
       const agora = Date.now();
@@ -77,10 +82,10 @@ export function useNoticias({ tema, limite = 300 }: OpcoesNoticias = {}): Estado
 
     if (usarExemplo()) {
       const agora = Date.now();
-      const lista = noticiasExemplo(new Date(agora)).filter((n) => !tema || n.tema === tema);
+      const lista = noticiasExemplo(new Date(agora)).filter((n) => (!tema || n.tema === tema) && serve(n));
       atualizar(() => ({ ...INICIAL, noticias: lista.slice(0, limite), agora, carregando: false, exemplo: true }));
       return () => {
-        ativo = false;
+        montado = false;
         clearInterval(relogio);
       };
     }
@@ -90,6 +95,7 @@ export function useNoticias({ tema, limite = 300 }: OpcoesNoticias = {}): Estado
 
     let consulta = db.from("noticias").select("*").gte("publicada_em", desde);
     if (tema) consulta = consulta.eq("tema", tema);
+    if (idAtivo) consulta = consulta.contains("ativos", [idAtivo]);
     consulta
       .order("publicada_em", { ascending: false })
       .limit(limite)
@@ -109,7 +115,7 @@ export function useNoticias({ tema, limite = 300 }: OpcoesNoticias = {}): Estado
       .channel(`noticias${idCanal}`)
       .on<Noticia>("postgres_changes", { event: "INSERT", schema: "public", table: "noticias", ...filtro }, ({ new: n }) => {
         const agora = Date.now();
-        if (agora - Date.parse(n.publicada_em) > JANELA_MS) return;
+        if (agora - Date.parse(n.publicada_em) > JANELA_MS || !serve(n)) return;
         chegada.set(n.id, agora);
         atualizar((e) => {
           const novas = new Set(e.novas).add(n.id);
@@ -123,11 +129,11 @@ export function useNoticias({ tema, limite = 300 }: OpcoesNoticias = {}): Estado
       .subscribe();
 
     return () => {
-      ativo = false;
+      montado = false;
       clearInterval(relogio);
       void db.removeChannel(canal);
     };
-  }, [tema, limite, idCanal]);
+  }, [tema, ativo, limite, idCanal]);
 
   return estado;
 }

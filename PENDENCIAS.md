@@ -75,3 +75,12 @@ O teste do plano Pro da brapi acabou em 08/12/2026. No plano grátis (e sem toke
 ## [07] Migration 0002 e seed para aplicar (Ana)
 `supabase/migrations/0002_rodada2.sql` e o `supabase/seed.sql` novo (RUT, GSPTSE, SZSE, BSESN; IXIC = "Nasdaq Composite") estão commitados e **ainda não foram aplicados** no Supabase. Até lá, o coletor de notícias falha a cada rodada ("column noticias.outras_fontes does not exist") e os 4 índices novos não aparecem.
 
+
+## [12 → 07] Rótulos de região das notícias em `src/types/rotulos.ts`
+`REGIOES_NOTICIA`, `ROTULO_REGIAO` e `eRegiao()` estão em `src/components/noticias/regioes.ts` (Brasil, EUA, China, Europa, Mundo). Mover para `src/types/rotulos.ts`, junto de `TEMAS_NOTICIA`/`ROTULO_TEMA`, e deixar `regioes.ts` só reexportando (como `temas.ts`).
+
+## [12 → 08, 10] `NoticiasRecentes` filtra por ativo
+Pronto: `<NoticiasRecentes ativo="BTC" />` (ou `ativo="PETR4"`) mostra as notícias das últimas 24 h que citam o ativo, ao vivo. Use `mostrarTema` se quiser o tema em cada item. Os chips de ativo levam a `/acao/ID`, `/cripto/ID` ou ao Panorama (`linkDoAtivo`).
+
+## [12 → Ana] Chave de tradução (opcional)
+Para traduzir os títulos em inglês, crie uma conta na DeepL API Free e ponha a chave em `TRADUCAO_API_KEY` no `.env.local`. Sem ela, as notícias internacionais aparecem em inglês com o selo "em inglês".
